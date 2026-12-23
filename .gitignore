@@ -1,0 +1,14 @@
+*.zip
+.vscode/
+screenshots/*
+build/
+test_build/
+dist/
+safari-build/output/
+_site/
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+safari-build/

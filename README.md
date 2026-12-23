@@ -6,8 +6,8 @@ eBibliotheken Hessen** (Frankfurt, Wiesbaden, Kassel, Darmstadt, Offenbach, Hana
 BibBot ist eine Browser-Erweiterung für Chrome und Firefox. Sie sucht einen Bezahlartikel in der Pressedatenbank Genios, zu der
 deine Bibliothek Zugang hat, und setzt den Text in die Zeitungsseite ein. Du brauchst nur einen gültigen Bibliotheksausweis.
 
-> Diese Seite enthält Anleitung und Downloads. Der Quellcode liegt im Fork [currywurst84/bibbot](https://github.com/currywurst84/bibbot).
-> BibBot stammt von Stefan Wehrmeyer ([stefanw/bibbot](https://github.com/stefanw/bibbot)), dies ist eine inoffizielle Variante mit Schwerpunkt Hessen.
+> Inoffizielle Variante von [BibBot](https://github.com/stefanw/bibbot) von Stefan Wehrmeyer mit Schwerpunkt Hessen.
+> Der Hessen-Login ist dem Originalprojekt als [PR 761](https://github.com/stefanw/bibbot/pull/761) angeboten.
 > Alle Bibliotheken außerhalb Hessens aus dem Original sind weiterhin enthalten.
 
 *English: browser extension that reads paywalled German news articles through your public library's Genios press database.
@@ -17,10 +17,10 @@ This variant adds the shared login of the 139 libraries in Hesse, Germany, that 
 
 | Browser | Paket |
 | --- | --- |
-| Chrome, Edge, Brave, Vivaldi | [bibbot-hessen-chrome.zip](https://github.com/currywurst84/bibbot/releases/latest/download/bibbot-hessen-chrome.zip) |
-| Firefox ab Version 128 | [bibbot-hessen-firefox.zip](https://github.com/currywurst84/bibbot/releases/latest/download/bibbot-hessen-firefox.zip) |
+| Chrome, Edge, Brave, Vivaldi | [bibbot-hessen-chrome.zip](https://github.com/currywurst84/bibbot-hessen/releases/latest/download/bibbot-hessen-chrome.zip) |
+| Firefox ab Version 128 | [bibbot-hessen-firefox.zip](https://github.com/currywurst84/bibbot-hessen/releases/latest/download/bibbot-hessen-firefox.zip) |
 
-Alle Versionen stehen unter [Releases](https://github.com/currywurst84/bibbot/releases).
+Alle Versionen stehen unter [Releases](https://github.com/currywurst84/bibbot-hessen/releases).
 Ist das originale BibBot installiert, dieses vorher deaktivieren, sonst arbeiten beide gleichzeitig.
 
 ### Installation in Chrome, Edge und Brave
@@ -50,8 +50,8 @@ BibBot-Symbol („neu“) und in den Einstellungen an (dort abschaltbar). Einspi
 - **Firefox:** neue ZIP herunterladen und wie bei der Installation laden.
 
 Die installierte Version steht oben in den Einstellungen der Erweiterung, die neueste unter
-[Releases](https://github.com/currywurst84/bibbot/releases/latest). Wer ein GitHub-Konto hat, kann sich benachrichtigen lassen: im
-[Fork](https://github.com/currywurst84/bibbot) auf **Watch**, dann **Custom** und **Releases**.
+[Releases](https://github.com/currywurst84/bibbot-hessen/releases/latest). Wer ein GitHub-Konto hat, kann sich benachrichtigen lassen: hier
+oben auf **Watch**, dann **Custom** und **Releases**.
 
 ### Einrichtung
 
@@ -236,6 +236,86 @@ Gegenüber dem Original (0.40.8) neu oder repariert:
 Die Korrekturen stammen aus offenen Pull Requests im Original (533, 541, 576, 577, 690, 716, 726, 742, 749, 752, 753, 755, 756, 757, 758) und aus
 den Forks von [derJacobi](https://github.com/derJacobi/bibbot) und [RideMyByte](https://github.com/RideMyByte/bibbot). Danke an alle, die sie geschrieben haben.
 
-## Quellcode und Lizenz
+## Development
 
-Quellcode, Bauanleitung und alle Versionen: [currywurst84/bibbot](https://github.com/currywurst84/bibbot). Lizenz: GPL-3.0, wie das Original.
+`./dist-hessen.sh` builds both packages into `dist/`.
+
+This uses rollup to build the extension files. Install and run like this:
+
+```sh
+npm install
+
+# Run this during development
+npm start
+```
+
+## Extension overview
+
+The extension has four different entry points:
+
+- The content script in `src/content.ts` runs on the news article page, communicates with background script
+- the background script in `src/background.ts` which opens new tabs, navigates them around and scrapes the content
+- the options page in `src/options.ts` is the options page for the extension
+- the popup in `popup/` is opened when the extension icon in the toolbar is clicked
+
+These are the relevant players:
+
+- `src/providers.ts` contains libraries that you authenticate against and that grant access
+- `src/sources.ts` contains databases that you can get access to through providers
+- `src/sites.ts` contains news sites, how to extract their meta data and which source could provide access
+
+For details on how to construct any of these entities, have a look at `src/types.ts`
+
+Additionally user data like credentials and chosen provider is stored via `browser.storage.sync`.
+
+
+## Tests
+
+There is a test setup for sites using [Playwright](https://playwright.dev/) that can be run with:
+
+```bash
+# install dependencies
+npm ci
+# Run linting and type checking
+npm run lint
+npm run check-types
+# Always run build before tests, as test uses build files!
+npm run build
+# Run tests
+npm run test
+# Run tests with actual browser window for one domain
+npm run test -- --headed -g "zeit.de"
+```
+
+Add testing data to site objects like this:
+
+```javascript
+// ...
+  'www.example.com': {
+    examples: [
+      {
+        url: 'http://example.com/article.html',
+        selectors: {
+          query: 'The string resulting from query selector'
+        }
+      }
+    ],
+    // optional setup async function
+    testSetup: async (page) => {
+        // page is playwright page
+        // use this for initial page setup
+    },
+// ...
+```
+
+
+## Release
+
+1. Raise `version` in `manifest.json`, run `./dist-hessen.sh`
+2. Create a release with a tag named `hessen-<version>` and attach both ZIP files. Do not use `v*` tags: they start the store
+   workflow of the original project.
+
+## Herkunft und Lizenz
+
+GPL-3.0, wie das Original. Der Quellcode basiert auf stefanw/bibbot 0.40.8. Die Geschichte bis Version 0.40.8.3 mit allen einzelnen Beiträgen und
+ihren Urhebern steht im archivierten Fork [currywurst84/bibbot](https://github.com/currywurst84/bibbot/commits/main).

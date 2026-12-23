@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BibBot - Einstellungen</title>
+    <link rel="icon" href="../icons/bibbot.svg">
+    <link rel="stylesheet" href="../assets/mvp.css">
+    <link rel="stylesheet" href="options.css">
+  </head>
+  <body>
+    <header>
+      <h1>
+        <img src="../icons/bibbot.svg" alt="Schematischer Roboter" class="logo"/>
+        BibBot
+        <small id="version"></small>
+      </h1>
+      <p>
+        Deutsche Nachrichtenseiten über die Bib lesen
+      </p>
+    </header>
+    <main>
+      <p id="update-notice" hidden>
+        <strong>Neue Version <span id="latest-version"></span> verfügbar.</strong>
+        Die Erweiterung aktualisiert sich nicht von allein.
+        <a href="https://github.com/currywurst84/bibbot-hessen#updates" target="_blank" rel="noopener">So spielen Sie die neue Version ein</a>
+      </p>
+      <section>
+        <div>
+          <details id="setup">
+           <summary>Notwendige Einrichtung des Add-Ons</summary>
+            <p>
+              Sie benötigen ein Benutzerkonto bei einer der unterstützten Bibliotheken.
+              Ein Bibliotheks-Konto ist <i>wesentlich günstiger</i> als jedes einzelne Abo bei einer Nachrichtenseite und dafür bekommen Sie Zugang zu den Texten einer Vielzahl von Nachrichtenseiten + viele weitere digitale Medien.
+            </p>
+          </details>
+          <details>
+            <summary>So funktioniert das Add-On</summary>
+            <p>Wenn die Extension einen nicht frei verfügbaren Artikel auf einer der unterstützten Nachrichtenseiten findet, dann:</p>
+            <ol>
+              <li>Öffnet sich im Hintergrund ein neues Tab, wo sich falls nötig mit dem angegebenen Bibliothekszugang eingeloggt wird</li>
+              <li>Beim Pressedatenbank-Partner der Bibliothek (z.B. Genios) wird automatisch im Hintergrund der Artikel gesucht</li>
+              <li>Wird der Artikel in der Pressedatenbank gefunden, dann wird der Artikeltext in das Layout der Nachrichtenseite eingesetzt.</li>
+            </ol>
+            <p>Der Vorgang dauert im Regelfall wenige Sekunden.</p>
+          </details>
+          <details>
+            <summary>Das kann schief gehen</summary>
+            <p>Es kann passieren, dass BibBot den Artikel nicht findet. Folgende Gründe sind möglich:</p>
+            <ul>
+              <li>
+                ggf. ist der Artikel online-exklusiv und nicht über die Pressedatenbank verfügbar
+              </li>
+              <li>
+                Der Titel des Online-Artikels kann sich von der Druckausgabe unterscheiden, das macht das Auffinden schwierig. <br/>&rarr; Nutzen Sie das neue Tab am Ende Ihrer Tableiste um selbst nach Stichworten zum Artikel zu suchen.
+              </li>
+              <li>
+                Artikel aus der gedruckten Ausgabe sind ggf. erst später in der Pressedatenbank verfügbar. <br/>&rarr; Da müssen Sie leider Geduld haben.
+              </li>
+            </ul>
+            <p>Außerdem kann es sein, dass Ihre gewünschte Nachrichtenseite noch nicht unterstützt wird. Eine Liste der unterstützten Seiten finden Sie im nächsten Abschnitt.</p>
+          </details>
+          <details>
+            <summary>Aktuell unterstützte Bibliotheksseiten</summary>
+            <ul id="providers"></ul>
+            <p>
+              Fehlt Ihre Bibliothek mit Digitalangebot? Dann können Sie auf der <a href="https://github.com/stefanw/bibbot/issues/new?assignees=&labels=provider&projects=&template=neue-bibliothek.yml&title=%5BBibliothek%5D%3A+">Entwicklungsplattform GitHub einen Vorschlag machen.</a>
+            </p>
+          </details>
+          <details>
+            <summary>Aktuell unterstützte Nachrichtenseiten</summary>
+            <ul id="newssites"></ul>
+            <p>
+              Fehlt Ihnen eine Seite? Dann können Sie auf der <a href="https://github.com/stefanw/bibbot/issues/new?assignees=&labels=site&projects=&template=neue-nachrichtenseite.yml&title=%5BNachrichtenseite%5D%3A+">Entwicklungsplattform GitHub einen Vorschlag machen.</a>
+            </p>
+          </details>
+        </div>
+      </section>
+      <form id="settings">
+        <header>
+          <h2>Einstellungen</h2>
+        </header>
+        <h3>Bibliotheks-Zugangsdaten</h3>
+        <label for="provider">Bibliothek:</label>
+        <select id="provider">
+        </select>
+        <h3>Bibliotheks-Optionen</h3>
+        <div id="provider-options"></div>
+        <div id="save-row">
+          <button type="submit" id="save-button">Speichern</button>
+          <span id="save-status" role="status"></span>
+        </div>
+        <div id="refresh-permissions" hidden>
+          <button type="button" id="refresh-permissions-button">
+            Berechtigungen aktualisieren
+          </button>
+        </div>
+        <p>
+          <small>
+            Hinweis: Ihr Daten (inkl. Passwort) werden im Klartext gespeichert, so dass diese automatisch ausgefüllt werden können.<br/>
+          </small>
+        </p>
+        <h3>Wollen Sie wissen, ob sich ein direktes Abo bei einem Medium lohnt?</h3>
+        <label>
+          <input type="checkbox" id="keepStats">
+          Ja, diese Statistik führen
+        </label>
+        <small>
+          Die Anzahl der erfolgreich in der Bibliothek gefundenen Artikel können pro Nachrichtenseite gezählt werden.
+          <strong>Diese Daten werden nur für Sie im Browser gespeichert.</strong>
+        </small>
+
+        <details>
+          <summary>Weitere Einstellungen</summary>
+
+          <h3>BibBot auf diesen Seiten deaktivieren</h3>
+          <p>Wenn Sie auf diesen Seiten ein Abo haben, können Sie BibBot für diese Seiten deaktivieren.</p>
+          <select multiple id="disableSites">
+          </select>
+          <small>CMD/Strg gedrückt halten, um mehrere auszuwählen</small>
+
+          <h3>Artikel später lesen</h3>
+          <p>
+            Wenn ein Artikel gefunden wurde, können Sie über den Button „Später lesen“ den Titel, die URL und den Artikelinhalt an eine URL per POST-Formular schicken.
+            Das können Sie zum Beispiel nutzen, um eine Privatkopie des Inhalts anzulegen zum späteren Lesen.
+          </p>
+          <label>
+            <input type="input" id="saveArticle" placeholder="https://...">
+          </label>
+        </details>
+
+        <small>
+          Bitte lesen Sie sich vor Benutzung die Nutzungsbedingungen und Datenschutzerklärungen der Anbieter, die Sie nutzen möchten, durch.
+          Durch die Nutzung dieses Add-Ons stimmen Sie den Nutzungsbedingungen und Datenschutzerklärungen der Anbieter zu.
+          <ul>
+            <li>Genios: <a href="https://www.genios.de/solutionPopup/agb" target="_blank" rel="noopener">Nutzungsbedingungen</a>, <a href="https://www.genios.de/solutionPopup/datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a></li>
+            <li>Munzinger: <a href="https://www.munzinger.de/search/bibliotheken/nutzungsbedingungen.jsp" target="_blank" rel="noopener">Nutzungsbedingungen</a>, <a href="https://www.munzinger.de/search/datenschutz.jsp" target="_blank" rel="noopener">Datenschutzerklärung</a></li>
+          </ul>
+        </small>  
+
+      </form>
+      <section>
+        <div>
+          <h3>Version und Rückmeldung</h3>
+          <p>
+            Installiert ist Version <span id="installed-version"></span>.
+            <span id="version-status" role="status"></span>
+          </p>
+          <p>
+            <button type="button" id="check-version">Nach neuer Version suchen</button>
+          </p>
+          <label>
+            <input type="checkbox" id="checkUpdates">
+            Einmal am Tag bei GitHub nach einer neuen Version sehen
+          </label>
+          <ul>
+            <li><a href="https://github.com/currywurst84/bibbot-hessen/issues/new?template=fehler.yml" target="_blank" rel="noopener">Problem melden</a></li>
+            <li><a href="https://github.com/currywurst84/bibbot-hessen/issues/new?template=bibliothek.yml" target="_blank" rel="noopener">Sagen, ob es mit Ihrer Bibliothek klappt</a></li>
+            <li><a href="https://github.com/currywurst84/bibbot-hessen/issues/new?template=zeitung.yml" target="_blank" rel="noopener">Zeitung vorschlagen</a></li>
+            <li><a href="https://github.com/currywurst84/bibbot-hessen/discussions" target="_blank" rel="noopener">Fragen und Ideen</a></li>
+            <li><a href="https://github.com/currywurst84/bibbot-hessen" target="_blank" rel="noopener">Projektseite mit Anleitung und Downloads</a></li>
+          </ul>
+        </div>
+      </section>
+      <p>
+        <strong>Kurz gucken, ob es funktioniert?</strong>
+      </p>
+      <p>
+        <a href="https://www.zeit.de/2021/11/soziale-ungleichheit-identitaetspolitik-diskriminierung-armut-bildung" target="_blank">
+          Klicken Sie hier, um als Test einen Paywall-Artikel zu öffnen.
+        </a>
+      </p>
+
+    </main>
+    <footer>
+      <hr>
+      <p>
+        <small>
+          BibBot ist von <a href="https://stefanwehrmeyer.com/">Stefan Wehrmeyer</a>, dies ist ein inoffizieller <a href="https://github.com/currywurst84/bibbot-hessen">Fork für Hessen</a> -
+          <a href="https://github.com/stefanw/bibbot">Originalprojekt</a>
+        </small>
+      </p>
+    </footer>
+    <script src="../build/options.js"></script>
+  </body>
+</html>
