@@ -1,0 +1,39 @@
+name: Problem melden
+description: Ein Artikel wird nicht gefunden, die Anmeldung klappt nicht oder etwas anderes geht nicht
+title: "[Problem]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "**Bitte keine Ausweisnummer und kein Passwort eintragen, auch nicht in Screenshots.** Alles hier ist öffentlich."
+  - type: input
+    id: zeitung
+    attributes:
+      label: Zeitung
+      placeholder: www.zeit.de
+  - type: input
+    id: artikel
+    attributes:
+      label: Link zum Artikel
+  - type: input
+    id: bibliothek
+    attributes:
+      label: Bibliothek
+      placeholder: Frankfurt | Stadtbücherei
+  - type: input
+    id: version
+    attributes:
+      label: Version der Erweiterung
+      description: Steht oben in den Einstellungen
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      options: [Chrome, Firefox, Edge, Brave, Anderer]
+  - type: textarea
+    id: beschreibung
+    attributes:
+      label: Was ist passiert?
+      description: Welche Meldung stand im grünen BibBot-Kasten?
+    validations:
+      required: true

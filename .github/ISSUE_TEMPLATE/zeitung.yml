@@ -1,0 +1,22 @@
+name: Zeitung vorschlagen
+description: Eine Nachrichtenseite fehlt
+title: "[Zeitung]: "
+labels: ["zeitung"]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: Adresse der Nachrichtenseite
+    validations:
+      required: true
+  - type: input
+    id: beispiel
+    attributes:
+      label: Link zu einem Artikel mit Paywall
+    validations:
+      required: true
+  - type: input
+    id: genios
+    attributes:
+      label: Name der Zeitung bei Genios
+      description: Nur Zeitungen, die es dort gibt, können aufgenommen werden

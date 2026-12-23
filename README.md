@@ -42,7 +42,8 @@ Das Firefox-Paket besteht Mozillas Prüfwerkzeug `web-ext lint` ohne Fehler, wur
 
 ### Updates
 
-**Die Erweiterung aktualisiert sich nicht von allein.** Neue Versionen müssen von Hand eingespielt werden:
+**Die Erweiterung aktualisiert sich nicht von allein.** Sie sieht aber einmal am Tag bei GitHub nach und zeigt eine neue Version am
+BibBot-Symbol („neu“) und in den Einstellungen an (dort abschaltbar). Einspielen muss man sie von Hand:
 
 - **Chrome, Edge, Brave:** neue ZIP herunterladen, in denselben Ordner entpacken (vorhandene Dateien ersetzen) und auf
   `chrome://extensions` bei BibBot auf den Neu-laden-Pfeil klicken. Die Einstellungen bleiben erhalten.
@@ -56,9 +57,21 @@ Die installierte Version steht oben in den Einstellungen der Erweiterung, die ne
 
 1. In den Einstellungen der Erweiterung ist **eBibliotheken Hessen** schon ausgewählt.
 2. Ort eintippen und die eigene Bibliothek aus der Liste wählen.
-3. Ausweisnummer und Passwort eintragen und die Berechtigung für die Login-Seite bestätigen.
+3. Ausweisnummer und Passwort eintragen, auf **Speichern** klicken und die Berechtigung für die Login-Seite bestätigen.
+
+Beim ersten Artikel kann die Bibliothek oder Genios eine Eingabe verlangen. BibBot zeigt dann auf der Zeitungsseite einen orangen Hinweis mit
+Knopf zum geöffneten Tab.
 
 Die Zugangsdaten bleiben im Speicher des Browsers (unverschlüsselt) und werden nur auf der Login-Seite der Bibliothek eingetragen.
+
+## Rückmeldung
+
+- [Problem melden](https://github.com/currywurst84/bibbot-hessen/issues/new?template=fehler.yml)
+- [Sagen, ob es mit deiner Bibliothek klappt](https://github.com/currywurst84/bibbot-hessen/issues/new?template=bibliothek.yml)
+- [Zeitung vorschlagen](https://github.com/currywurst84/bibbot-hessen/issues/new?template=zeitung.yml)
+- [Fragen und Ideen](https://github.com/currywurst84/bibbot-hessen/discussions)
+
+Bitte nie Ausweisnummer oder Passwort mitschicken, alles dort ist öffentlich.
 
 ## Bibliotheken in Hessen
 

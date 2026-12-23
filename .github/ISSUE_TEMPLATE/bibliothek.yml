@@ -1,0 +1,25 @@
+name: Rückmeldung zur Bibliothek
+description: Klappt BibBot mit deiner Bibliothek? Auch ein kurzes „Ja“ hilft
+title: "[Bibliothek]: "
+labels: ["bibliothek"]
+body:
+  - type: markdown
+    attributes:
+      value: "Mit echtem Ausweis getestet ist bisher nur Frankfurt. **Bitte keine Ausweisnummer und kein Passwort eintragen.**"
+  - type: input
+    id: bibliothek
+    attributes:
+      label: Bibliothek
+    validations:
+      required: true
+  - type: dropdown
+    id: ergebnis
+    attributes:
+      label: Klappt es?
+      options: ["Ja", "Anmeldung klappt, aber keine Artikel", "Anmeldung klappt nicht", "Bibliothek fehlt in der Liste"]
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
