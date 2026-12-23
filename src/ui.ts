@@ -89,7 +89,7 @@ h2 {
 
 export const LOADER_HTML = `
 <div id="${BOT_ID}">
-  <h2>BibBot</h2>
+  <h2>BibBot Plus</h2>
   <div id="${LOADER_ID}">
     <img src="${ICON}" alt="BibBot" height="40" width="30" style="width:30px;height:40px">
   </div>

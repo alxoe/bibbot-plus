@@ -4,7 +4,7 @@ import * as browser from 'webextension-polyfill'
 // Erweiterungen aktualisieren sich nicht, deshalb fragt BibBot höchstens
 // einmal am Tag bei GitHub nach. Dabei werden keine Nutzerdaten übertragen.
 const RELEASE_API =
-  'https://api.github.com/repos/alxoe/bibbot-hessen/releases/latest'
+  'https://api.github.com/repos/alxoe/bibbot-plus/releases/latest'
 const CHECK_INTERVAL = 24 * 60 * 60 * 1000
 
 export type VersionState = {
@@ -28,7 +28,7 @@ export const isNewer = (candidate: string, current: string): boolean => {
 }
 
 export const parseTag = (tag: unknown): string | null =>
-  (typeof tag === 'string' && tag.match(/^hessen-(\d+(?:\.\d+)*)$/)?.[1]) ||
+  (typeof tag === 'string' && tag.match(/^(?:plus|hessen)-(\d+(?:\.\d+)*)$/)?.[1]) ||
   null
 
 const showBadge = async (updateAvailable: boolean) => {

@@ -1,4 +1,4 @@
-# BibBot Hessen
+# BibBot Plus
 
 **Zeitungsartikel hinter der Paywall über die eigene Bibliothek lesen, mit Login für alle 139 Bibliotheken der
 eBibliotheken Hessen** (Frankfurt, Wiesbaden, Kassel, Darmstadt, Offenbach, Hanau, Gießen, Marburg, Fulda und viele mehr).
@@ -17,15 +17,15 @@ This variant adds the shared login of the 139 libraries in Hesse, Germany, that 
 
 | Browser | Paket |
 | --- | --- |
-| Chrome, Edge, Brave, Vivaldi | [bibbot-hessen-chrome.zip](https://github.com/alxoe/bibbot-hessen/releases/latest/download/bibbot-hessen-chrome.zip) |
-| Firefox ab Version 128 | [bibbot-hessen-firefox.zip](https://github.com/alxoe/bibbot-hessen/releases/latest/download/bibbot-hessen-firefox.zip) |
+| Chrome, Edge, Brave, Vivaldi | [bibbot-plus-chrome.zip](https://github.com/alxoe/bibbot-plus/releases/latest/download/bibbot-plus-chrome.zip) |
+| Firefox ab Version 128 | [bibbot-plus-firefox.zip](https://github.com/alxoe/bibbot-plus/releases/latest/download/bibbot-plus-firefox.zip) |
 
-Alle Versionen stehen unter [Releases](https://github.com/alxoe/bibbot-hessen/releases).
+Alle Versionen stehen unter [Releases](https://github.com/alxoe/bibbot-plus/releases).
 Ist das originale BibBot installiert, dieses vorher deaktivieren, sonst arbeiten beide gleichzeitig.
 
 ### Installation in Chrome, Edge und Brave
 
-1. `bibbot-hessen-chrome.zip` herunterladen und in einen Ordner entpacken, der dort liegen bleibt.
+1. `bibbot-plus-chrome.zip` herunterladen und in einen Ordner entpacken, der dort liegen bleibt.
 2. `chrome://extensions` öffnen (Edge: `edge://extensions`) und oben rechts den **Entwicklermodus** einschalten.
 3. **Entpackte Erweiterung laden** anklicken und den Ordner auswählen.
 
@@ -50,7 +50,7 @@ BibBot-Symbol („neu“) und in den Einstellungen an (dort abschaltbar). Einspi
 - **Firefox:** neue ZIP herunterladen und wie bei der Installation laden.
 
 Die installierte Version steht oben in den Einstellungen der Erweiterung, die neueste unter
-[Releases](https://github.com/alxoe/bibbot-hessen/releases/latest). Wer ein GitHub-Konto hat, kann sich benachrichtigen lassen: hier
+[Releases](https://github.com/alxoe/bibbot-plus/releases/latest). Wer ein GitHub-Konto hat, kann sich benachrichtigen lassen: hier
 oben auf **Watch**, dann **Custom** und **Releases**.
 
 ### Einrichtung
@@ -66,10 +66,10 @@ Die Zugangsdaten bleiben im Speicher des Browsers (unverschlüsselt) und werden 
 
 ## Rückmeldung
 
-- [Problem melden](https://github.com/alxoe/bibbot-hessen/issues/new?template=fehler.yml)
-- [Sagen, ob es mit deiner Bibliothek klappt](https://github.com/alxoe/bibbot-hessen/issues/new?template=bibliothek.yml)
-- [Zeitung vorschlagen](https://github.com/alxoe/bibbot-hessen/issues/new?template=zeitung.yml)
-- [Fragen und Ideen](https://github.com/alxoe/bibbot-hessen/discussions)
+- [Problem melden](https://github.com/alxoe/bibbot-plus/issues/new?template=fehler.yml)
+- [Sagen, ob es mit deiner Bibliothek klappt](https://github.com/alxoe/bibbot-plus/issues/new?template=bibliothek.yml)
+- [Zeitung vorschlagen](https://github.com/alxoe/bibbot-plus/issues/new?template=zeitung.yml)
+- [Fragen und Ideen](https://github.com/alxoe/bibbot-plus/discussions)
 
 Bitte nie Ausweisnummer oder Passwort mitschicken, alles dort ist öffentlich.
 
@@ -238,7 +238,7 @@ den Forks von [derJacobi](https://github.com/derJacobi/bibbot) und [RideMyByte](
 
 ## Development
 
-`./dist-hessen.sh` builds both packages into `dist/`.
+`./dist-plus.sh` builds both packages into `dist/`.
 
 This uses rollup to build the extension files. Install and run like this:
 
@@ -311,11 +311,13 @@ Add testing data to site objects like this:
 
 ## Release
 
-1. Raise `version` in `manifest.json`, run `./dist-hessen.sh`
-2. Create a release with a tag named `hessen-<version>` and attach both ZIP files. Do not use `v*` tags: they start the store
-   workflow of the original project.
+1. Raise `version` in `manifest.json`, run `./dist-plus.sh`
+2. Create a release with a tag named `plus-<version>` and attach both ZIP files. The extension only
+   recognises this tag format when it checks for updates.
 
 ## Herkunft und Lizenz
+
+Das Projekt hieß bis Version 0.40.8.5 „BibBot Hessen“.
 
 GPL-3.0, wie das Original. Der Quellcode basiert auf stefanw/bibbot 0.40.8. Die Geschichte bis Version 0.40.8.3 mit allen einzelnen Beiträgen und
 ihren Urhebern steht im archivierten Fork [alxoe/bibbot](https://github.com/alxoe/bibbot/commits/main).
