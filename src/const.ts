@@ -8,7 +8,7 @@ export const SUCCESS_MESSAGE = 'success'
 export const FAILED_MESSAGE = 'failed'
 export const ABORT_MESSAGE = 'abort'
 export const STATUS_MESSAGE = 'status'
-export const PROJECT_URL = 'https://github.com/currywurst84/bibbot-hessen'
+export const PROJECT_URL = 'https://github.com/alxoe/bibbot-hessen'
 export const DEFAULT_PROVIDER = 'login.ebibliotheken-hessen.de'
 
 export const storageDefaults: StorageItems = {

@@ -4,7 +4,7 @@ import * as browser from 'webextension-polyfill'
 // Erweiterungen aktualisieren sich nicht, deshalb fragt BibBot höchstens
 // einmal am Tag bei GitHub nach. Dabei werden keine Nutzerdaten übertragen.
 const RELEASE_API =
-  'https://api.github.com/repos/currywurst84/bibbot-hessen/releases/latest'
+  'https://api.github.com/repos/alxoe/bibbot-hessen/releases/latest'
 const CHECK_INTERVAL = 24 * 60 * 60 * 1000
 
 export type VersionState = {

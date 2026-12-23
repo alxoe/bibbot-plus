@@ -17,10 +17,10 @@ This variant adds the shared login of the 139 libraries in Hesse, Germany, that 
 
 | Browser | Paket |
 | --- | --- |
-| Chrome, Edge, Brave, Vivaldi | [bibbot-hessen-chrome.zip](https://github.com/currywurst84/bibbot-hessen/releases/latest/download/bibbot-hessen-chrome.zip) |
-| Firefox ab Version 128 | [bibbot-hessen-firefox.zip](https://github.com/currywurst84/bibbot-hessen/releases/latest/download/bibbot-hessen-firefox.zip) |
+| Chrome, Edge, Brave, Vivaldi | [bibbot-hessen-chrome.zip](https://github.com/alxoe/bibbot-hessen/releases/latest/download/bibbot-hessen-chrome.zip) |
+| Firefox ab Version 128 | [bibbot-hessen-firefox.zip](https://github.com/alxoe/bibbot-hessen/releases/latest/download/bibbot-hessen-firefox.zip) |
 
-Alle Versionen stehen unter [Releases](https://github.com/currywurst84/bibbot-hessen/releases).
+Alle Versionen stehen unter [Releases](https://github.com/alxoe/bibbot-hessen/releases).
 Ist das originale BibBot installiert, dieses vorher deaktivieren, sonst arbeiten beide gleichzeitig.
 
 ### Installation in Chrome, Edge und Brave
@@ -50,7 +50,7 @@ BibBot-Symbol („neu“) und in den Einstellungen an (dort abschaltbar). Einspi
 - **Firefox:** neue ZIP herunterladen und wie bei der Installation laden.
 
 Die installierte Version steht oben in den Einstellungen der Erweiterung, die neueste unter
-[Releases](https://github.com/currywurst84/bibbot-hessen/releases/latest). Wer ein GitHub-Konto hat, kann sich benachrichtigen lassen: hier
+[Releases](https://github.com/alxoe/bibbot-hessen/releases/latest). Wer ein GitHub-Konto hat, kann sich benachrichtigen lassen: hier
 oben auf **Watch**, dann **Custom** und **Releases**.
 
 ### Einrichtung
@@ -66,10 +66,10 @@ Die Zugangsdaten bleiben im Speicher des Browsers (unverschlüsselt) und werden 
 
 ## Rückmeldung
 
-- [Problem melden](https://github.com/currywurst84/bibbot-hessen/issues/new?template=fehler.yml)
-- [Sagen, ob es mit deiner Bibliothek klappt](https://github.com/currywurst84/bibbot-hessen/issues/new?template=bibliothek.yml)
-- [Zeitung vorschlagen](https://github.com/currywurst84/bibbot-hessen/issues/new?template=zeitung.yml)
-- [Fragen und Ideen](https://github.com/currywurst84/bibbot-hessen/discussions)
+- [Problem melden](https://github.com/alxoe/bibbot-hessen/issues/new?template=fehler.yml)
+- [Sagen, ob es mit deiner Bibliothek klappt](https://github.com/alxoe/bibbot-hessen/issues/new?template=bibliothek.yml)
+- [Zeitung vorschlagen](https://github.com/alxoe/bibbot-hessen/issues/new?template=zeitung.yml)
+- [Fragen und Ideen](https://github.com/alxoe/bibbot-hessen/discussions)
 
 Bitte nie Ausweisnummer oder Passwort mitschicken, alles dort ist öffentlich.
 
@@ -318,4 +318,4 @@ Add testing data to site objects like this:
 ## Herkunft und Lizenz
 
 GPL-3.0, wie das Original. Der Quellcode basiert auf stefanw/bibbot 0.40.8. Die Geschichte bis Version 0.40.8.3 mit allen einzelnen Beiträgen und
-ihren Urhebern steht im archivierten Fork [currywurst84/bibbot](https://github.com/currywurst84/bibbot/commits/main).
+ihren Urhebern steht im archivierten Fork [alxoe/bibbot](https://github.com/alxoe/bibbot/commits/main).
