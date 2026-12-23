@@ -29,9 +29,6 @@ Ist das originale BibBot installiert, dieses vorher deaktivieren, sonst arbeiten
 2. `chrome://extensions` öffnen (Edge: `edge://extensions`) und oben rechts den **Entwicklermodus** einschalten.
 3. **Entpackte Erweiterung laden** anklicken und den Ordner auswählen.
 
-Aktualisieren: neue ZIP in denselben Ordner entpacken und auf `chrome://extensions` bei BibBot auf den Neu-laden-Pfeil klicken.
-Die Einstellungen bleiben erhalten.
-
 ### Installation in Firefox
 
 Firefox installiert dauerhaft nur Erweiterungen, die Mozilla signiert hat. Dieses Paket ist nicht signiert, deshalb gilt:
@@ -42,6 +39,18 @@ Firefox installiert dauerhaft nur Erweiterungen, die Mozilla signiert hat. Diese
   `about:addons` über das Zahnrad **Add-on aus Datei installieren** wählen. So bleibt sie dauerhaft installiert.
 
 Das Firefox-Paket besteht Mozillas Prüfwerkzeug `web-ext lint` ohne Fehler, wurde aber noch nicht in einem laufenden Firefox ausprobiert.
+
+### Updates
+
+**Die Erweiterung aktualisiert sich nicht von allein.** Neue Versionen müssen von Hand eingespielt werden:
+
+- **Chrome, Edge, Brave:** neue ZIP herunterladen, in denselben Ordner entpacken (vorhandene Dateien ersetzen) und auf
+  `chrome://extensions` bei BibBot auf den Neu-laden-Pfeil klicken. Die Einstellungen bleiben erhalten.
+- **Firefox:** neue ZIP herunterladen und wie bei der Installation laden.
+
+Die installierte Version steht oben in den Einstellungen der Erweiterung, die neueste unter
+[Releases](https://github.com/currywurst84/bibbot/releases/latest). Wer ein GitHub-Konto hat, kann sich benachrichtigen lassen: im
+[Fork](https://github.com/currywurst84/bibbot) auf **Watch**, dann **Custom** und **Releases**.
 
 ### Einrichtung
 
