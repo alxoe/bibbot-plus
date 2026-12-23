@@ -1,0 +1,219 @@
+# BibBot Hessen
+
+**Zeitungsartikel hinter der Paywall über die eigene Bibliothek lesen, mit Login für alle 139 Bibliotheken der
+eBibliotheken Hessen** (Frankfurt, Wiesbaden, Kassel, Darmstadt, Offenbach, Hanau, Gießen, Marburg, Fulda und viele mehr).
+
+BibBot ist eine Browser-Erweiterung für Chrome und Firefox. Sie sucht einen Bezahlartikel in der Pressedatenbank Genios, zu der
+deine Bibliothek Zugang hat, und setzt den Text in die Zeitungsseite ein. Du brauchst nur einen gültigen Bibliotheksausweis.
+
+> Diese Seite enthält Anleitung und Downloads. Der Quellcode liegt im Fork [currywurst84/bibbot](https://github.com/currywurst84/bibbot).
+> BibBot stammt von Stefan Wehrmeyer ([stefanw/bibbot](https://github.com/stefanw/bibbot)), dies ist eine inoffizielle Variante mit Schwerpunkt Hessen.
+> Alle Bibliotheken außerhalb Hessens aus dem Original sind weiterhin enthalten.
+
+*English: browser extension that reads paywalled German news articles through your public library's Genios press database.
+This variant adds the shared login of the 139 libraries in Hesse, Germany, that take part in eBibliotheken Hessen, including Frankfurt.*
+
+## Download
+
+| Browser | Paket |
+| --- | --- |
+| Chrome, Edge, Brave, Vivaldi | [bibbot-hessen-chrome.zip](https://github.com/currywurst84/bibbot/releases/latest/download/bibbot-hessen-chrome.zip) |
+| Firefox ab Version 128 | [bibbot-hessen-firefox.zip](https://github.com/currywurst84/bibbot/releases/latest/download/bibbot-hessen-firefox.zip) |
+
+Alle Versionen stehen unter [Releases](https://github.com/currywurst84/bibbot/releases).
+Ist das originale BibBot installiert, dieses vorher deaktivieren, sonst arbeiten beide gleichzeitig.
+
+### Installation in Chrome, Edge und Brave
+
+1. `bibbot-hessen-chrome.zip` herunterladen und in einen Ordner entpacken, der dort liegen bleibt.
+2. `chrome://extensions` öffnen (Edge: `edge://extensions`) und oben rechts den **Entwicklermodus** einschalten.
+3. **Entpackte Erweiterung laden** anklicken und den Ordner auswählen.
+
+Aktualisieren: neue ZIP in denselben Ordner entpacken und auf `chrome://extensions` bei BibBot auf den Neu-laden-Pfeil klicken.
+Die Einstellungen bleiben erhalten.
+
+### Installation in Firefox
+
+Firefox installiert dauerhaft nur Erweiterungen, die Mozilla signiert hat. Dieses Paket ist nicht signiert, deshalb gilt:
+
+- **Normales Firefox:** `about:debugging#/runtime/this-firefox` öffnen, **Temporäres Add-on laden** anklicken und die ZIP auswählen.
+  Die Erweiterung läuft bis zum nächsten Neustart von Firefox.
+- **Firefox Developer Edition, Nightly oder ESR:** in `about:config` den Wert `xpinstall.signatures.required` auf `false` setzen, dann unter
+  `about:addons` über das Zahnrad **Add-on aus Datei installieren** wählen. So bleibt sie dauerhaft installiert.
+
+Das Firefox-Paket besteht Mozillas Prüfwerkzeug `web-ext lint` ohne Fehler, wurde aber noch nicht in einem laufenden Firefox ausprobiert.
+
+### Einrichtung
+
+1. In den Einstellungen der Erweiterung ist **eBibliotheken Hessen** schon ausgewählt.
+2. Ort eintippen und die eigene Bibliothek aus der Liste wählen.
+3. Ausweisnummer und Passwort eintragen und die Berechtigung für die Login-Seite bestätigen.
+
+Die Zugangsdaten bleiben im Speicher des Browsers (unverschlüsselt) und werden nur auf der Login-Seite der Bibliothek eingetragen.
+
+## Bibliotheken in Hessen
+
+Der Login läuft über [login.ebibliotheken-hessen.de](https://login.ebibliotheken-hessen.de/). Mit einem echten Ausweis getestet ist bisher
+**Frankfurt**. Bei den anderen ist geprüft, dass die Erweiterung auf der Login-Seite die richtige Bibliothek auswählt. Welche Zeitungen
+verfügbar sind, hängt vom Genios-Paket ab (Stand der Liste: 23.12.2026).
+
+<details>
+<summary><b>Alle 139 Bibliotheken anzeigen</b></summary>
+
+- **Alsbach-Hähnlein:** Gemeindebüchereien Alsbach und Hähnlein
+- **Alsfeld:** Stadtbücherei Alsfeld
+- **Babenhausen:** Stadtbücherei Babenhausen
+- **Bad Arolsen:** Christine-Brückner-Bücherei
+- **Bad Camberg:** Stadtbücherei Bad Camberg
+- **Bad Hersfeld:** Bad Hersfeld, Konrad-Duden-Stadtbibliothek
+- **Bad Homburg:** Stadtbibliothek Bad Homburg
+- **Bad Nauheim:** Stadtbücherei Bad Nauheim
+- **Bad Schwalbach:** Rheingau-Taunus-Kreis, Stadtbücherei Bad Schwalbach
+- **Bad Soden am Taunus:** Stadtbücherei Bad Soden am Taunus
+- **Bad Vilbel:** Stadtbibliothek Bad Vilbel
+- **Bad Wildungen:** Stadtbücherei Bad Wildungen
+- **Baunatal:** Stadtbücherei Baunatal
+- **Bensheim:** Stadtbibliothek Bensheim
+- **Bickenbach:** Gemeindebücherei Bickenbach
+- **Bischofsheim:** Bücherei Bischofsheim
+- **Borken:** Schwalm-Eder-West
+- **Bruchköbel:** Stadtbibliothek Bruchköbel
+- **Büdingen:** Stadtbücherei Büdingen
+- **Darmstadt:** Darmstadt, Campus Marienhöhe gGmbH/Schulmediothek, Stadtbibliothek Darmstadt
+- **Dieburg:** Stadtbibliothek Dieburg
+- **Dietzenbach:** Stadtbücherei Dietzenbach
+- **Dillenburg:** Stadtbücherei Dillenburg
+- **Dreieich:** Dreieich, Stadtbücherei
+- **Echzell:** Gemeindebücherei Echzell
+- **Egelsbach:** Egelsbach, Gemeindebücherei
+- **Eltville:** Mediathek Eltville
+- **Erbach:** Kath. öffentliche Bücherei St. Sophia Erbach, Stadtbücherei Erbach
+- **Erlensee:** Stadtbücherei Erlensee
+- **Erzhausen:** Erzhausen, Gemeindebücherei
+- **Eschborn:** Stadtbücherei Eschborn
+- **Eschwege:** Rolf-Hochhuth-Stadtbibliothek Eschwege
+- **Espenau:** Gemeindebücherei Espenau
+- **Felsberg:** Felsberg
+- **Flörsheim am Main:** Stadtbücherei Flörsheim
+- **Frankenberg:** Stadtbücherei Frankenberg
+- **Frankfurt am Main:** Frankfurt, Stadtbücherei
+- **Friedberg:** Friedberg, Bibliothekszentrum Klosterbau
+- **Friedrichsdorf:** Stadtbücherei Friedrichsdorf
+- **Fulda:** Fulda, Hochschul-, Landes- und Stadtbibliothek
+- **Fuldatal:** Gemeindebücherei Fuldatal-Ihringshausen
+- **Geisenheim:** Stadtbücherei Geisenheim
+- **Gelnhausen:** Stadtbücherei Gelnhausen
+- **Gernsheim:** Stadtücherei der Schöfferstadt Gernsheim
+- **Gießen:** Stadtbibliothek Gießen
+- **Griesheim:** Stadtbücherei Griesheim
+- **Groß-Gerau:** Stadtbücherei Groß-Gerau
+- **Groß-Umstadt:** UmStadtBücherei Groß-Umstadt
+- **Groß-Zimmern:** Gemeindebücherei Groß-Zimmern
+- **Großkrotzenburg:** Gemeindebücherei Großkrotzenburg
+- **Gudensberg:** Mediothek Gudensberg
+- **Haiger:** Stadtbücherei Haiger
+- **Hanau:** Hanau, Stadtbibliothek
+- **Hattersheim:** Stadtbücherei Hattersheim
+- **Heppenheim:** Stadtbücherei Heppenheim
+- **Herborn:** Herborn, Stadtbücherei
+- **Heusenstamm:** Stadtbücherei Heusenstamm
+- **Hofgeismar:** Stadtbücherei Hofgeismar
+- **Hofheim:** Stadtbücherei Hofheim
+- **Homberg/Efze:** Stadtbücherei Homberg
+- **Hünfeld:** Stadtbibliothek Hünfeld
+- **Hungen:** Stadtbücherei Hungen
+- **Hünstetten-Wallrabenstein:** Gemeinde- und Schulbücherei Wallrabenstein
+- **Idstein:** Stadtbücherei Idstein
+- **Karben:** Stadtbücherei Karben
+- **Kassel:** Bücherei Kirchditmold e. V., Kassel, Stadtbibliothek, Kassel, Universitätsbibliothek, Landesbibliothek und Murhardsche Bibliothek der Stadt Kassel, Kassel-Landkreis
+- **Kelkheim:** Stadtbücherei Kelkheim
+- **Kelsterbach:** Stadt- und Schulbibliothek Kelsterbach
+- **Kiedrich:** Gemeindebücherei Kiedrich
+- **Korbach:** Korbach, Stadtbücherei
+- **Kriftel:** Gemeindebücherei Kriftel
+- **Kronberg im Taunus:** Stadtbücherei Kronberg
+- **Langen:** Stadtbücherei Langen
+- **Lauterbach:** Lauterbach, Stadtbücherei
+- **Liederbach:** Bücherei Liederbach
+- **Lohfelden:** Gemeinde- und Schulbücherei Lohfelden
+- **Lollar:** Stadt- und Schulmediothek Clemens-Brentano-Europaschule Lollar/Staufenberg
+- **Maintal:** Bücherei Bischofsheim (Maintal)
+- **Marburg:** Stadtbücherei Marburg
+- **Melsungen:** Stadtbücherei Melsungen
+- **Mörfelden-Walldorf:** Stadtbücherei Mörfelden
+- **Mühlheim am Main:** Stadtbücherei Mühlheim
+- **Münster:** Bücherei Münster
+- **Nauheim:** Bücherei Nauheim
+- **Neu-Anspach:** Stadtbücherei Neu-Anspach
+- **Neu-Isenburg:** Stadtbibliothek Neu-Isenburg
+- **Neustadt (Hessen):** Stadtbücherei Neustadt
+- **Nidda:** Nidda, Stadtbibliothek
+- **Niddatal:** Stadtbücherei Niddatal
+- **Nidderau:** Stadtbücherei Nidderau
+- **Niestetal:** Gemeindebücherei Niestetal
+- **Ober-Ramstadt:** Stadtbücherei Ober-Ramstadt
+- **Obertshausen:** Stadtbücherei Obertshausen
+- **Oberursel:** Stadtbücherei Oberursel
+- **Offenbach am Main:** Stadtbibliothek Offenbach
+- **Petersberg:** Petersberg, Rathausbücherei
+- **Pfungstadt:** Stadtbibliothek Pfungstadt
+- **Pohlheim:** Stadtbücherei Pohlheim
+- **Raunheim:** Stadt Raunheim - Mediathek
+- **Reinheim:** Stadtbücherei Reinheim
+- **Riedstadt:** Georg-Büchner-Bücherei Riedstadt
+- **Rodenbach:** Medientreff Gemeindebücherei Rodenbach
+- **Rödermark:** Stadtbücherei Rödermark
+- **Rodgau:** Stadtbücherei Rodgau
+- **Rosbach v.d. Höhe:** Stadtbücherei Rosbach
+- **Roßdorf:** Gemeindebücherei Roßdorf
+- **Rotenburg/Fulda:** Medienzentrum Hersfeld-Rotenburg
+- **Rüsselsheim:** Stadtbücherei Rüsselsheim
+- **Schlitz:** Stadtbücherei Schlitz
+- **Schlüchtern:** Schlüchtern, Weitzelbücherei
+- **Schöneck:** Ortsteilbücherei Kilianstädten
+- **Schotten:** Stadtbibliothek Schotten
+- **Schwalbach a. Ts.:** Stadtbücherei Schwalbach a. Ts.
+- **Schwalmstadt:** Schwalmstadt, Stadtbücherei
+- **Seeheim-Jugenheim:** Seeheim-Jugenheim, Mediathek
+- **Seligenstadt:** Stadtbücherei Seligenstadt
+- **Stadtallendorf:** Stadtbücherei Stadtallendorf
+- **Steinbach:** Stadtbücherei Steinbach
+- **Sulzbach im Taunus:** Evangelische Öffentliche Bücherei Sulzbach im Taunus
+- **Taunusstein:** Stadtbücherei Taunusstein
+- **Trebur:** Bücherei Trebur
+- **Usingen:** Stadtbücherei Usingen
+- **Vellmar:** Stadtbücherei Vellmar
+- **Viernheim:** Stadtbibliothek Viernheim
+- **Walluf:** Bücherei Walluf
+- **Weilburg:** Kreis- und Stadtbücherei Weilburg
+- **Weiterstadt:** Stadtbücherei Weiterstadt
+- **Wetzlar:** IMeNS-Zentrale, Wetzlar, Stadtbibliothek
+- **Wiesbaden:** Hochschul-und Landesbibliothek RheinMain, Wiesbaden, Stadtbibliotheken Wiesbaden
+- **Witzenhausen:** Stadtbücherei Witzenhausen
+- **Zwingenberg:** Stadtbücherei Zwingenberg
+
+</details>
+
+## Zeitungen
+
+78 Nachrichtenseiten, darunter aus Hessen das Darmstädter Echo (echo-online.de) und die F.A.Z. (faz.net).
+
+<details>
+<summary><b>Alle Seiten anzeigen</b></summary>
+
+aachener-zeitung.de, aargauerzeitung.ch, abendblatt.de, aerztezeitung.de, appenzellerzeitung.ch, augsburger-allgemeine.de, badische-zeitung.de, berliner-zeitung.de, bernerzeitung.ch, businessinsider.de, capital.de, derbund.ch, diepresse.com, dnn.de, echo-online.de, falter.at, faz.net, freiepresse.de, freizeit.at, ga.de, geo.de, handelsblatt.com, haz.de, heise.de, idowa.de, iz.de, kleinezeitung.at, ksta.de, kurier.at, landbote.ch, lr-online.de, luzernerzeitung.ch, lvz.de, manager-magazin.de, maz-online.de, mittelbayerische.de, mopo.de, morgenpost.de, moz.de, mz.de, nachrichten.at, nn.de, nordkurier.de, noz.de, nwzonline.de, nzz.ch, ostsee-zeitung.de, otz.de, rp-online.de, ruhrnachrichten.de, rundschau-online.de, saarbruecker-zeitung.de, saechsische.de, shz.de, sn.at, spiegel.de, stern.de, stimme.de, stuttgarter-nachrichten.de, stuttgarter-zeitung.de, sueddeutsche.de, swp.de, sz-magazin.sueddeutsche.de, tagblatt.ch, tagblatt.de, tagesanzeiger.ch, tagesspiegel.de, thueringer-allgemeine.de, thurgauerzeitung.ch, toggenburgertagblatt.ch, vn.at, waz.de, welt.de, wilerzeitung.ch, wiwo.de, zeit.de, zofingertagblatt.ch, zugerzeitung.ch
+
+</details>
+
+Gegenüber dem Original (0.40.8) neu oder repariert:
+
+- **Neu:** faz.net, echo-online.de, otz.de sowie Schweizer Regionalzeitungen (u. a. Berner Zeitung, Der Bund, Tagblatt, Luzerner Zeitung)
+- **Repariert:** Spiegel, WAZ, Stuttgarter Zeitung, Stuttgarter Nachrichten, NZZ, Badische Zeitung, shz.de, lr-online.de, manager magazin, Stern u. a.
+- **Bessere Trefferauswahl bei Genios:** Bei Spiegel, F.A.Z. und den Stuttgarter Zeitungen wird der gefundene Artikel mit dem gesuchten verglichen
+
+Die Korrekturen stammen aus offenen Pull Requests im Original (533, 541, 576, 577, 690, 716, 726, 742, 749, 752, 753, 755, 756, 757, 758) und aus
+den Forks von [derJacobi](https://github.com/derJacobi/bibbot) und [RideMyByte](https://github.com/RideMyByte/bibbot). Danke an alle, die sie geschrieben haben.
+
+## Quellcode und Lizenz
+
+Quellcode, Bauanleitung und alle Versionen: [currywurst84/bibbot](https://github.com/currywurst84/bibbot). Lizenz: GPL-3.0, wie das Original.
