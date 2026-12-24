@@ -6,6 +6,8 @@ import * as browser from 'webextension-polyfill'
 const RELEASE_API =
   'https://api.github.com/repos/alxoe/bibbot-plus/releases/latest'
 const CHECK_INTERVAL = 24 * 60 * 60 * 1000
+const RETRY_INTERVAL = 60 * 60 * 1000
+const ALARM_NAME = 'checkVersion'
 
 export type VersionState = {
   current: string
@@ -32,9 +34,10 @@ export const parseTag = (tag: unknown): string | null =>
   null
 
 const showBadge = async (updateAvailable: boolean) => {
-  await browser.action.setBadgeText({ text: updateAvailable ? 'neu' : '' })
+  await browser.action.setBadgeText({ text: updateAvailable ? '1' : '' })
   if (updateAvailable) {
-    await browser.action.setBadgeBackgroundColor({ color: '#c25700' })
+    await browser.action.setBadgeBackgroundColor({ color: '#d00000' })
+    await browser.action.setBadgeTextColor?.({ color: '#ffffff' })
   }
 }
 
@@ -65,8 +68,8 @@ export const checkVersion = async (force = false): Promise<VersionState> => {
       console.error('Versionsprüfung fehlgeschlagen', e)
       failed = true
     }
-    // Auch Fehlschläge zählen, damit nicht bei jedem Artikel gefragt wird
-    checkedAt = Date.now()
+    // Nach einem Fehlschlag (z.B. kein Netz) erst in einer Stunde wieder
+    checkedAt = Date.now() - (failed ? CHECK_INTERVAL - RETRY_INTERVAL : 0)
     await browser.storage.local.set({
       latestVersion: latest,
       versionCheckedAt: checkedAt,
@@ -77,4 +80,20 @@ export const checkVersion = async (force = false): Promise<VersionState> => {
     (checkUpdates || force) && latest !== null && isNewer(latest, current)
   await showBadge(updateAvailable)
   return { current, latest, checkedAt, updateAvailable, failed }
+}
+
+// Der Wecker prüft auch dann, wenn gerade kein Artikel gelesen wird
+export const scheduleVersionCheck = async () => {
+  browser.alarms.onAlarm.addListener((alarm) => {
+    if (alarm.name === ALARM_NAME) {
+      checkVersion().catch(console.error)
+    }
+  })
+  // Beim Browserstart wird der Hinweis am Symbol neu gesetzt
+  browser.runtime.onStartup.addListener(() => {
+    checkVersion().catch(console.error)
+  })
+  if (!(await browser.alarms.get(ALARM_NAME))) {
+    await browser.alarms.create(ALARM_NAME, { periodInMinutes: 60 })
+  }
 }

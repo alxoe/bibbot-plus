@@ -42,12 +42,17 @@ Das Firefox-Paket besteht Mozillas Prüfwerkzeug `web-ext lint` ohne Fehler, wur
 
 ### Updates
 
-**Die Erweiterung aktualisiert sich nicht von allein.** Sie sieht aber einmal am Tag bei GitHub nach und zeigt eine neue Version am
-BibBot-Symbol („neu“) und in den Einstellungen an (dort abschaltbar). Einspielen muss man sie von Hand:
+**Neueste Version herunterladen:**
+[Chrome, Edge, Brave, Vivaldi](https://github.com/alxoe/bibbot-plus/releases/latest/download/bibbot-plus-chrome.zip) |
+[Firefox](https://github.com/alxoe/bibbot-plus/releases/latest/download/bibbot-plus-firefox.zip) |
+[Was ist neu?](https://github.com/alxoe/bibbot-plus/releases/latest)
 
-- **Chrome, Edge, Brave:** neue ZIP herunterladen, in denselben Ordner entpacken (vorhandene Dateien ersetzen) und auf
-  `chrome://extensions` bei BibBot auf den Neu-laden-Pfeil klicken. Die Einstellungen bleiben erhalten.
-- **Firefox:** neue ZIP herunterladen und wie bei der Installation laden.
+- **Chrome, Edge, Brave, Vivaldi:** ZIP in denselben Ordner entpacken wie bisher (vorhandene Dateien ersetzen) und auf
+  `chrome://extensions` bei BibBot Plus auf den Neu-laden-Pfeil klicken. Die Einstellungen bleiben erhalten.
+- **Firefox:** ZIP wie bei der Installation laden.
+
+Die Erweiterung sieht einmal am Tag von selbst bei GitHub nach. Gibt es eine neue Version, erscheint eine rote **1** am BibBot-Symbol, ein
+Klick darauf zeigt den Knopf **Aktualisieren**. Einspielen muss man sie von Hand, abschalten kann man die Prüfung in den Einstellungen.
 
 Die installierte Version steht oben in den Einstellungen der Erweiterung, die neueste unter
 [Releases](https://github.com/alxoe/bibbot-plus/releases/latest). Wer ein GitHub-Konto hat, kann sich benachrichtigen lassen: hier
@@ -312,7 +317,7 @@ Add testing data to site objects like this:
 ## Release
 
 1. Raise `version` in `manifest.json`, run `./dist-plus.sh`
-2. Create a release with a tag named `plus-<version>` and attach both ZIP files. The extension only
+2. Create a release with a tag named `hessen-<version>` and attach both ZIP files. The extension only
    recognises this tag format when it checks for updates.
 
 ## Herkunft und Lizenz
