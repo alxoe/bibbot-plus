@@ -340,8 +340,8 @@ Add testing data to site objects like this:
 ## Release
 
 1. Raise `version` in `manifest.json`, run `./dist-plus.sh`
-2. Create a release with a tag named `hessen-<version>` and attach both ZIP files. The extension only
-   recognises this tag format when it checks for updates.
+2. Create a release with the plain version as tag, for example `1.2`, and attach both ZIP files. The extension
+   reads the tag when it checks for updates.
 
 ## Herkunft und Lizenz
 
