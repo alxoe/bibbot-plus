@@ -8,6 +8,7 @@ import {
   SUCCESS_MESSAGE,
 } from './const.js'
 import { isSearchableQuery } from './genios_match.js'
+import { NotFoundError, widenSearch } from './notfound.js'
 import providers from './providers.js'
 import sources from './sources.js'
 import TabRunner from './tabrunner.js'
@@ -33,6 +34,11 @@ enum GATE {
   LOGIN = 'login',
 }
 
+// Meldungen von Chrome und Firefox, wenn die Seite im Tab wechselt, während
+// BibBot sie noch liest
+const PAGE_CHANGED =
+  /frame with id \d+ was removed|frame was removed|no frame with id|context (was )?(destroyed|unloaded)|actor .* destroyed|document .* (inactive|unloaded)|no tab with id|invalid tab id/i
+
 enum PHASE {
   LOGIN = 'login',
   SEARCH = 'search',
@@ -56,6 +62,9 @@ class SourceBot {
   waitHint?: ReturnType<typeof setTimeout>
   giveUp?: ReturnType<typeof setTimeout>
   loginRepeated: boolean
+  searchWidened: boolean
+  searchUrl?: string
+  tabOpen: boolean
 
   constructor(
     sourceId,
@@ -95,6 +104,8 @@ class SourceBot {
     this.onTabRemoved = this.onTabRemoved.bind(this)
     this.done = false
     this.loginRepeated = false
+    this.searchWidened = false
+    this.tabOpen = false
   }
 
   getHelpUrl() {
@@ -137,6 +148,7 @@ class SourceBot {
       active: false,
     })
     this.tabId = tab.id
+    this.tabOpen = true
     console.log('tab created', tab.id)
     this.tabRunner = new TabRunner(tab.id, this.userData, this.articleInfo)
     browser.tabs.onUpdated.addListener(this.onTabUpdated)
@@ -186,7 +198,11 @@ class SourceBot {
   }
 
   onTabRemoved(tabId) {
-    if (tabId === this.tabId && !this.done) {
+    if (tabId !== this.tabId) {
+      return
+    }
+    this.tabOpen = false
+    if (!this.done) {
       this.fail('Der Tab der Pressedatenbank wurde geschlossen.')
     }
   }
@@ -209,7 +225,10 @@ class SourceBot {
       console.log('tab load complete', tabId)
       this.stopWaiting()
       this.startWaitHint()
-      this.runNextSourceStep()
+      this.runNextSourceStep().catch((e) => {
+        // Etwa ein Seitenwechsel, die nächste Seite startet den Schritt neu
+        console.log('step interrupted', e)
+      })
     }
   }
 
@@ -351,7 +370,9 @@ class SourceBot {
       return `Schritt 1 von 3: Anmeldung bei „${this.provider.name}“ …`
     }
     if (this.step === 0) {
-      return 'Schritt 2 von 3: Artikel wird in der Pressedatenbank gesucht …'
+      return this.searchWidened
+        ? 'Schritt 2 von 3: Noch kein Treffer, BibBot sucht in einem größeren Zeitraum …'
+        : 'Schritt 2 von 3: Artikel wird in der Pressedatenbank gesucht …'
     }
     return 'Schritt 3 von 3: Treffer werden geprüft und der Text wird geholt …'
   }
@@ -369,16 +390,21 @@ class SourceBot {
       // recreate action.url with interpolated url
       action = Object.assign({}, action)
       action.url = this.makeUrl(action.url)
+      if (this.phase === PHASE.SEARCH && this.step === 0) {
+        this.searchUrl = action.url
+      }
     }
     return action
   }
 
   async runActionsOfCurrentStep() {
     const actions = this.getActions()
+    const articleInfo = this.articleInfo
 
     let result
     let skipWait = false
-    for (let action of actions) {
+    for (const [index, rawAction] of actions.entries()) {
+      let action = rawAction
       try {
         action = this.handleAction(action)
         if (action === null) {
@@ -387,8 +413,26 @@ class SourceBot {
         result = await this.tabRunner.runAction(action)
       } catch (e) {
         const reason = e instanceof Error ? e.message : String(e)
+        if (PAGE_CHANGED.test(reason)) {
+          const leavesPage =
+            'click' in action || 'url' in action || 'href' in action
+          if (leavesPage && index === actions.length - 1) {
+            // Der Wechsel war gewollt, weiter mit dem nächsten Schritt
+            break
+          }
+          // Die neue Seite startet diesen Schritt noch einmal
+          return
+        }
         const loggedOut =
           this.phase === PHASE.SEARCH && !(await this.hasLoggedInMark())
+        if (this.done || articleInfo !== this.articleInfo) {
+          // Inzwischen läuft schon die zweite Suche
+          return
+        }
+        if (e instanceof NotFoundError && !loggedOut) {
+          await this.handleNotFound()
+          return
+        }
         this.fail(
           loggedOut
             ? `${reason}. Möglicherweise ist die Anmeldung bei „${this.provider.name}“ abgelaufen oder hat nicht geklappt. Bitte im geöffneten Tab nachsehen und diese Seite danach neu laden.`
@@ -428,6 +472,34 @@ class SourceBot {
     }
   }
 
+  async handleNotFound() {
+    const wider =
+      this.sourceId === 'genios.de' && !this.searchWidened
+        ? widenSearch(this.articleInfo)
+        : null
+    if (wider !== null) {
+      this.searchWidened = true
+      this.articleInfo = wider
+      this.tabRunner.articleInfo = wider
+      this.step = 0
+      await this.runActionsOfCurrentStep()
+      return
+    }
+    // Sieht man sich den Tab gerade an, bleibt er offen
+    const tab = await browser.tabs.get(this.tabId).catch(() => null)
+    const closeTab = tab !== null && !tab.active && Boolean(this.searchUrl)
+    this.fail(
+      `In „${this.provider.name}“ gibt es dazu keinen passenden Treffer.`,
+      {
+        title: 'Artikel nicht gefunden',
+        searchUrl: this.searchUrl,
+      },
+    )
+    if (closeTab) {
+      browser.tabs.remove(this.tabId).catch(console.error)
+    }
+  }
+
   finalize(result: string) {
     if (result.length > 0) {
       this.done = true
@@ -443,7 +515,10 @@ class SourceBot {
     }
   }
 
-  fail(message) {
+  fail(message: string, details: { title?: string; searchUrl?: string } = {}) {
+    if (this.done) {
+      return
+    }
     this.done = true
     // Kein Programmfehler, sonst füllt sich die Fehlerliste von Chrome
     console.log(message)
@@ -451,6 +526,8 @@ class SourceBot {
       type: FAILED_MESSAGE,
       message,
       helpUrl: this.getHelpUrl(),
+      tabOpen: this.tabOpen,
+      ...details,
     })
     this.cleanUp()
   }

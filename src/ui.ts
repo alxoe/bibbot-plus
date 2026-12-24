@@ -123,6 +123,21 @@ h2 {
   display: block;
   margin-top: 12px;
 }
+.bibbot-attention a.bibbot-button {
+  margin: 14px 0 0;
+  padding: 12px 18px;
+  border-radius: 6px;
+  background: #c25700;
+  color: #fff;
+  font-weight: bold;
+  text-decoration: none;
+}
+.bibbot-attention ul {
+  margin: 14px 0 0;
+  padding-left: 1.2rem;
+  font-size: 0.9rem;
+  text-align: left;
+}
 #${MESSAGE_ID} a {
   color: inherit;
 }
@@ -144,9 +159,8 @@ export const STYLES = `
 <style>${CSS}</style>
 `
 
-export const FAILED_HTML = `<strong>Artikel konnte nicht gefunden werden</strong>
-<ul style="text-align:left;margin-left:1rem">
-<li>Titel können sich von der Druckausgabe unterscheiden. Nutzen Sie das offene Tab um nach Stichworten zu suchen.</li>
-<li>ggf. ist der Artikel online exklusiv oder das Medium nicht über Ihre Bibliothek verfügbar</li>
-<li>Artikel aus der gedruckten Ausgabe sind ggf. erst später verfügbar.</li>
+export const NOT_FOUND_HTML = `<ul>
+<li>In der gedruckten Ausgabe heißt der Artikel oft anders. Suchen Sie mit einem Stichwort oder dem Namen des Autors.</li>
+<li>Gedruckte Artikel erscheinen in der Datenbank manchmal erst später.</li>
+<li>Manche Artikel gibt es nur online, oder Ihre Bibliothek hat die Zeitung nicht.</li>
 </ul>`

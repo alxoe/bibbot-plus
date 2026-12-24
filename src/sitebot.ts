@@ -16,17 +16,18 @@ import {
   ATTENTION_ID,
   BOT_ID,
   DUPLICATE_ID,
-  FAILED_HTML,
   INFO_ID,
   LOADER_HTML,
   LOADER_ID,
   MESSAGE_ID,
+  NOT_FOUND_HTML,
   STYLES,
 } from './ui.js'
 
 import Extractor from './extractor.js'
 import { addSharingButton } from './services.js'
 import {
+  FailedMessage,
   GoToTabMessage,
   InitMessage,
   Message,
@@ -44,6 +45,7 @@ class SiteBot implements SiteBotInterface {
   port?: browser.Runtime.Port | null
   helpUrl: string
   manualTrigger = false
+  scrolledTo: string | null = null
 
   constructor(site: Site, root: HTMLElement, domain = null) {
     this.site = site
@@ -237,6 +239,28 @@ class SiteBot implements SiteBotInterface {
       this.makeHelpLink('Hilfe mit Bildern'),
     )
     attention.hidden = false
+    this.scrollToAttention(attention, title.textContent)
+  }
+
+  // Der Kasten steht oft weit unten am Ende des Vorspanns. Ohne Scrollen merkt
+  // man nicht, dass BibBot wartet. Je Hinweis nur einmal, damit die Seite beim
+  // Lesen nicht immer wieder springt.
+  scrollToAttention(attention: HTMLElement, title: string) {
+    if (this.scrolledTo === title) {
+      return
+    }
+    this.scrolledTo = title
+    const { top, bottom } = attention.getBoundingClientRect()
+    if (top >= 0 && bottom <= window.innerHeight) {
+      return
+    }
+    const jump =
+      document.hidden ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    attention.scrollIntoView({
+      behavior: jump ? 'instant' : 'smooth',
+      block: 'center',
+    })
   }
 
   // Zwei aktive BibBot-Erweiterungen (z. B. Original und Fork) suchen den
@@ -294,7 +318,7 @@ class SiteBot implements SiteBotInterface {
       this.hideLoading()
       this.shadow.querySelector<HTMLElement>(`#${INFO_ID}`).hidden = true
       this.helpUrl = event.helpUrl || this.helpUrl
-      this.fail(event.message)
+      this.fail(event)
       return
     }
     if (event.type === SUCCESS_MESSAGE) {
@@ -306,13 +330,26 @@ class SiteBot implements SiteBotInterface {
     throw new Error('Unknown message type')
   }
 
-  fail(message?: string) {
-    const messageEl = this.shadow.querySelector(`#${MESSAGE_ID}`)
-    messageEl.innerHTML = FAILED_HTML
-    if (message) {
-      const reasonEl = document.createElement('p')
-      reasonEl.textContent = message
-      messageEl.prepend(reasonEl)
+  fail(event: FailedMessage) {
+    this.shadow.querySelector(`#${MESSAGE_ID}`).textContent = ''
+    const attention: HTMLElement = this.shadow.querySelector(`#${ATTENTION_ID}`)
+    const title = document.createElement('strong')
+    title.textContent = event.title || 'BibBot kommt hier nicht weiter'
+    const text = document.createElement('span')
+    text.textContent = event.message
+    attention.replaceChildren(title, text)
+    if (event.searchUrl) {
+      const search = document.createElement('a')
+      search.className = 'bibbot-button'
+      search.href = event.searchUrl
+      search.target = '_blank'
+      search.rel = 'noopener'
+      search.textContent = 'Suche in neuem Tab öffnen'
+      const hints = document.createElement('div')
+      hints.innerHTML = NOT_FOUND_HTML
+      attention.append(search, hints)
+    } else if (event.tabOpen) {
+      attention.append(this.makeButton('Zum geöffneten Tab'))
     }
     const report = document.createElement('a')
     report.href = `${PROJECT_URL}/issues/new?${new URLSearchParams({
@@ -323,8 +360,10 @@ class SiteBot implements SiteBotInterface {
     report.target = '_blank'
     report.rel = 'noopener'
     report.textContent = 'Problem auf GitHub melden'
-    messageEl.append(this.makeHelpLink('Hilfe zur Anmeldung'), ' | ', report)
+    attention.append(this.makeHelpLink('Hilfe zur Anmeldung'), report)
+    attention.hidden = false
     this.showPaywall()
+    this.scrollToAttention(attention, title.textContent)
   }
 
   showArticle(content, saveArticleUrl) {

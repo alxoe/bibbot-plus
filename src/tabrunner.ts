@@ -10,6 +10,7 @@ import {
 import { getFailOnMissingActionCode } from './actiontarget.js'
 import converters from './converters.js'
 import { requiresGeniosMatch, selectBestGeniosMatch } from './genios_match.js'
+import { NotFoundError } from './notfound.js'
 
 class TabRunner {
   tabId: number
@@ -94,7 +95,12 @@ class TabRunner {
         args: [action.event.selector, action.event.event],
       }
     } else if ('failOnMissing' in action) {
-      return getFailOnMissingActionCode(action.failOnMissing, action.failure)
+      return getFailOnMissingActionCode(
+        action.failOnMissing,
+        action.failure,
+        undefined,
+        action.emptyText,
+      )
     } else if ('func' in action) {
       return {
         func: action.func,
@@ -188,7 +194,7 @@ class TabRunner {
           const candidates: GeniosResultCandidate[] =
             execResult[0]?.result || []
           if (candidates.length === 0) {
-            throw new Error(cfg.failure || 'Artikel nicht gefunden')
+            throw new NotFoundError(cfg.failure || 'Artikel nicht gefunden')
           }
 
           const { best, scored } = selectBestGeniosMatch(
@@ -206,7 +212,7 @@ class TabRunner {
           )
 
           if (!best && requiresGeniosMatch(runner.articleInfo)) {
-            throw new Error(
+            throw new NotFoundError(
               cfg.failure || 'Kein passender Artikel bei Genios gefunden',
             )
           }

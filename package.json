@@ -1,6 +1,6 @@
 {
   "name": "bibbot",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "BibBot removes paywalls of German media sites",
   "devDependencies": {
     "@babel/core": "^7.20.12",

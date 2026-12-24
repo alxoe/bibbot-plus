@@ -97,6 +97,7 @@ const sources: Sources = {
         {
           failOnMissing: '.tooltip.article__text__title',
           failure: 'Artikel nicht gefunden',
+          emptyText: 'Nichts gefunden?',
         },
         {
           selectBestMatch: {

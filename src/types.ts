@@ -172,6 +172,11 @@ export type SuccessMessage = {
 export type FailedMessage = {
   type: 'failed'
   message: string
+  title?: string
+  // Suche in der Datenbank zum Selbstöffnen, wenn nichts gefunden wurde
+  searchUrl?: string
+  // Der Tab der Datenbank ist noch offen, dort ist etwas nachzusehen
+  tabOpen?: boolean
   helpUrl?: string
 }
 
@@ -232,6 +237,8 @@ export type SelectBestMatchAction = {
 export type FailOnMissingAction = {
   failOnMissing: string
   failure: string
+  // Text, mit dem die Seite selbst meldet, dass es keine Treffer gibt
+  emptyText?: string
 }
 export type CaptchaAction = {
   captcha: string

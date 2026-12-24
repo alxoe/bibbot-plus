@@ -129,12 +129,8 @@ class Reader {
   }
 
   fail(event) {
-    this.postMessage({
-      type: FAILED_MESSAGE,
-      message: event.message,
-      helpUrl: event.helpUrl,
-    })
-    this.cleanUp()
+    // Die Verbindung bleibt, damit der Knopf „Zum geöffneten Tab“ noch geht
+    this.postMessage(event)
   }
 
   cleanUp() {
