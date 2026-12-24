@@ -43,6 +43,7 @@ class SiteBot implements SiteBotInterface {
   extractor: Extractor
   port?: browser.Runtime.Port | null
   helpUrl: string
+  manualTrigger = false
 
   constructor(site: Site, root: HTMLElement, domain = null) {
     this.site = site
@@ -65,6 +66,28 @@ class SiteBot implements SiteBotInterface {
     if (!this.extractor.hasPaywall()) {
       return
     }
+    if (this.manualTrigger) {
+      this.offerStart()
+      return
+    }
+    this.search()
+  }
+
+  // Einstellung „Suche von Hand starten“
+  offerStart() {
+    this.setupUI()
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'bibbot-start'
+    button.textContent = 'Artikel mit BibBot suchen'
+    button.addEventListener('click', (e) => {
+      e.preventDefault()
+      this.search()
+    })
+    this.container.replaceChildren(button)
+  }
+
+  search() {
     const articleInfo = this.startInfoExtraction()
     console.log(LOG_NAME, 'ArticleInfo', articleInfo)
     if (articleInfo) {

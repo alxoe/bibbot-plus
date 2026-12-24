@@ -31,7 +31,7 @@ export const isNewer = (candidate: string, current: string): boolean => {
 
 export const parseTag = (tag: unknown): string | null =>
   (typeof tag === 'string' &&
-    tag.match(/^(?:plus|hessen)-(\d+(?:\.\d+)*)$/)?.[1]) ||
+    tag.match(/^(?:(?:plus|hessen)-|v)?(\d+(?:\.\d+)*)$/)?.[1]) ||
   null
 
 // Auch Einstellungen und Popup prüfen die Version und dürfen das „!“ nicht

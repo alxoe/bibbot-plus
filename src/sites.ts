@@ -36,7 +36,9 @@ const createQuery = (
   // remove some special chars
   query = query
     .replace(/[!:?;'/()]/g, ' ')
-    .replace(/(((?<!\d)[,.])|([,.](?!\d)))/g, ' ')
+    .replace(/(?<!\d),|,(?!\d)/g, ' ')
+    // Keep dots inside names: Genios finds "Q.ant", but not "Q ant"
+    .replace(/(?<![\p{L}\d])\.|\.(?![\p{Ll}\d])/gu, ' ')
     .replace(/ {1,}/g, ' ')
 
   if (removeQuotes) {
@@ -85,8 +87,16 @@ const makeQueryFunc = (
   }
 }
 
-const getDocumentRoot = (node: HTMLElement | Document): Document | HTMLElement =>
-  node.ownerDocument || node
+const getDocumentRoot = (
+  node: HTMLElement | Document,
+): Document | HTMLElement => node.ownerDocument || node
+
+const getMeta =
+  (property: string) =>
+  (node: HTMLElement): string =>
+    getDocumentRoot(node).querySelector<HTMLMetaElement>(
+      `meta[property="${property}"]`,
+    )?.content || ''
 
 const normalizeWhitespace = (text?: string | null): string =>
   (text || '').replace(/\s+/g, ' ').trim()
@@ -348,7 +358,9 @@ const getFazDate = (root: HTMLElement): string => {
 
   // Skip non-date <time> elements such as reading duration ("3m")
   const timeEls = Array.from(
-    root.querySelectorAll('article header time[datetime], article time[datetime], time[datetime]'),
+    root.querySelectorAll(
+      'article header time[datetime], article time[datetime], time[datetime]',
+    ),
   )
   for (const timeEl of timeEls) {
     const dt = normalizeWhitespace(timeEl.getAttribute('datetime'))
@@ -378,9 +390,7 @@ const getFazDate = (root: HTMLElement): string => {
     }
   }
 
-  const fallbackTimes = Array.from(
-    root.querySelectorAll('article time, time'),
-  )
+  const fallbackTimes = Array.from(root.querySelectorAll('article time, time'))
   for (const timeEl of fallbackTimes) {
     const text = normalizeWhitespace(timeEl.textContent)
     if (text && /\d{1,2}\.\d{1,2}\.\d{4}/.test(text)) {
@@ -506,7 +516,9 @@ const CHM: PartialSite = {
   },
   insertContent: (siteBot, main, content) => {
     siteBot.hideBot()
-    main.querySelectorAll('.paywall-wrapper, .paywall-limio').forEach((el) => el.remove())
+    main
+      .querySelectorAll('.paywall-wrapper, .paywall-limio')
+      .forEach((el) => el.remove())
     // #article-header carries a transparent-to-white gradient over its whole
     // box (the paywall teaser fade); it would wash out the inserted full
     // text, so the before:* classes are removed here.
@@ -556,7 +568,11 @@ const sites: Sites = {
       headline: getSpiegelHeadline,
       teaser: getSpiegelTeaser,
       date: getSpiegelDate,
-      main: ['article [data-area="body"]', 'article section.relative', 'article'],
+      main: [
+        'article [data-area="body"]',
+        'article section.relative',
+        'article',
+      ],
       paywall:
         "article [data-area='paywall'], div[data-area='paywall'], div[data-component='Paywall'], div[data-target-id='paywall'], div[data-target-id*='paywall']",
     },
@@ -673,7 +689,10 @@ const sites: Sites = {
       dbShortcut: 'MM,MMAG',
     },
     mimic: (content) => {
-     return content.replace(/<p>/g, '<p style="margin-block: revert !important;">')
+      return content.replace(
+        /<p>/g,
+        '<p style="margin-block: revert !important;">',
+      )
     },
   },
   'www.tagesspiegel.de': {
@@ -1091,7 +1110,10 @@ const sites: Sites = {
       query: (root) => {
         const headline =
           root.querySelector('article h2, article h1')?.textContent?.trim() ||
-          root.querySelector('meta[property="og:title"]')?.getAttribute('content')?.trim() ||
+          root
+            .querySelector('meta[property="og:title"]')
+            ?.getAttribute('content')
+            ?.trim() ||
           document.title.replace(/\s+[-|]\s+WAZ$/, '').trim()
         const quote = headline.match(/[„“"]([^„“”"]+)[“”"]/)
         if (quote) {
@@ -1449,6 +1471,28 @@ const sites: Sites = {
         selectors: {
           query:
             'sie wieder die großen Visionen die Götz Beck in knapp 30 Jahren so',
+        },
+      },
+    ],
+  },
+  'www.mainpost.de': {
+    selectors: {
+      query: makeQueryFunc('#article-body-paid-content p', false),
+      date: 'time@datetime',
+      paywall: '#piano-inline-paywall',
+      main: '#article-body-paid-content',
+    },
+    source: 'genios.de',
+    sourceParams: {
+      dbShortcut: 'MPW',
+      sourceNames: ['Main-Post'],
+    },
+    examples: [
+      {
+        url: 'https://www.mainpost.de/franken/wuerzburg-ich-habe-den-schoensten-beruf-der-welt-warum-der-chef-der-uni-kinderklinik-nichts-vom-jammern-haelt-112796335',
+        selectors: {
+          query:
+            'kam sterbend auf seine Station er wurde zu früh und ohne Leberfunktion geboren',
         },
       },
     ],
@@ -2178,7 +2222,10 @@ const sites: Sites = {
       ],
     },
     mimic: (content) => {
-     return content.replace(/<p>/g, '<p style="margin-block: revert !important;">')
+      return content.replace(
+        /<p>/g,
+        '<p style="margin-block: revert !important;">',
+      )
     },
   },
   'www.mittelbayerische.de': {
@@ -2297,12 +2344,28 @@ const sites: Sites = {
   },
   'www.shz.de': {
     selectors: {
-      query: makeQueryFunc('article span.headline-icon-wrapper > span'),
-      headline: 'article span.headline-icon-wrapper > span',
-      date: '.meta-box__meta',
-      main: '.content--group__article section p',
+      // Die Seite liefert Überschrift und Text nicht mehr mit. Online- und
+      // Druckfassung sind oft anders betitelt, die Bildunterschrift bleibt gleich
+      query: (node) =>
+        makeQueryFunc('article .picture__text', false, 1, 8)(node) ||
+        createQuery(getMeta('og:title')(node), false, 0),
+      headline: getMeta('og:title'),
+      date: getMeta('article:published_time'),
+      main: [
+        '.content--group__article .content--stage',
+        '.content--group__article section',
+      ],
       paywall: '.paywall',
     },
+    insertAfterMain: true,
+    examples: [
+      {
+        url: 'https://www.shz.de/lokales/eutin-ostholstein/artikel/verein-gibt-auf-und-stellt-buergerbus-ein-trotz-grosser-nachfrage-50536920',
+        selectors: {
+          query: 'gemeinsam das Aus für den Malenter Bürgerbus',
+        },
+      },
+    ],
     source: 'genios.de',
     sourceParams: {
       dbShortcut:
@@ -2330,6 +2393,63 @@ const sites: Sites = {
         'Glückstädter Fortuna',
         'Flensburger Tageblatt',
         'Eckernförder Zeitung',
+      ],
+    },
+  },
+  'www.abendzeitung-muenchen.de': {
+    examples: [
+      {
+        url: 'https://www.abendzeitung-muenchen.de/muenchen/essenundtrinken/frueher-szene-bar-jetzt-paulanerwirt-das-ist-der-neue-paechter-am-kapuzinerplatz-art-1109288',
+        selectors: {
+          query: 'übernimmt das Paulaner Bräuhaus am Kapuzinerplatz Im April',
+        },
+      },
+    ],
+    selectors: {
+      query: makeQueryFunc('.artdetail_short', false, 2, 10),
+      headline: '.artdetail_header h1',
+      date: '.artdetail_time time@datetime',
+      main: ['.artdetail .image-container', '.artdetail_short'],
+      paywall: '.artdetail_paywall',
+    },
+    insertAfterMain: true,
+    source: 'genios.de',
+    sourceParams: {
+      dbShortcut: 'MUAZ',
+      sourceNames: ['Abendzeitung (AZ)'],
+    },
+  },
+  'www.insuedthueringen.de': {
+    examples: [
+      {
+        url: 'https://www.insuedthueringen.de/inhalt.rennsteiglauf-die-neue-pressesprecherin-fuer-den-thueringer-wald.5c429dda-e5cb-4507-b6a4-ea2de0365276.html',
+        selectors: {
+          query:
+            'für das Paradies Julia Heier liebt den Thüringer Wald nicht nur sie schwärmt',
+        },
+      },
+    ],
+    selectors: {
+      query: makeQueryFunc('.intro-text .content p', false),
+      headline: '.article-headline',
+      date: '[itemprop="datePublished"]@content',
+      main: '#article-container .article-text .content',
+      paywall: '.article-plus .paywall-delimiter',
+    },
+    start: (root) => {
+      // Das Abo-Angebot wird erst später nachgeladen
+      const style = document.createElement('style')
+      style.textContent =
+        '.upscore-paywall-placeholder { display: none !important }'
+      root.querySelector('.article-plus').append(style)
+    },
+    source: 'genios.de',
+    sourceParams: {
+      dbShortcut: 'ISTO',
+      sourceNames: [
+        'Freies Wort',
+        'Meininger Tageblatt',
+        'Südthüringer Zeitung',
       ],
     },
   },

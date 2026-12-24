@@ -83,6 +83,19 @@ h2 {
   font-weight: bold;
   cursor: pointer;
 }
+.bibbot-start {
+  display: block;
+  margin: 20px auto;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 6px;
+  background: #007a5a;
+  color: #fff;
+  font-family: sans-serif;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+}
 #${INFO_ID} {
   box-sizing: border-box;
   max-width: 440px;

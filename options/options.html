@@ -68,14 +68,14 @@
             <summary>Aktuell unterstützte Bibliotheksseiten</summary>
             <ul id="providers"></ul>
             <p>
-              Fehlt Ihre Bibliothek mit Digitalangebot? Dann können Sie auf der <a href="https://github.com/stefanw/bibbot/issues/new?assignees=&labels=provider&projects=&template=neue-bibliothek.yml&title=%5BBibliothek%5D%3A+">Entwicklungsplattform GitHub einen Vorschlag machen.</a>
+              Fehlt Ihre Bibliothek mit Digitalangebot? Dann können Sie auf der <a href="https://github.com/alxoe/bibbot-plus/issues/new?template=bibliothek.yml">Entwicklungsplattform GitHub einen Vorschlag machen.</a>
             </p>
           </details>
           <details>
             <summary>Aktuell unterstützte Nachrichtenseiten</summary>
             <ul id="newssites"></ul>
             <p>
-              Fehlt Ihnen eine Seite? Dann können Sie auf der <a href="https://github.com/stefanw/bibbot/issues/new?assignees=&labels=site&projects=&template=neue-nachrichtenseite.yml&title=%5BNachrichtenseite%5D%3A+">Entwicklungsplattform GitHub einen Vorschlag machen.</a>
+              Fehlt Ihnen eine Seite? Dann können Sie auf der <a href="https://github.com/alxoe/bibbot-plus/issues/new?template=zeitung.yml">Entwicklungsplattform GitHub einen Vorschlag machen.</a>
             </p>
           </details>
         </div>
@@ -84,11 +84,17 @@
         <header>
           <h2>Einstellungen</h2>
         </header>
-        <h3>Bibliotheks-Zugangsdaten</h3>
-        <label for="provider">Bibliothek:</label>
-        <select id="provider">
-        </select>
-        <h3>Bibliotheks-Optionen</h3>
+        <h3>Bibliothek</h3>
+        <label for="library-search">Ort oder Name eintippen und auswählen:</label>
+        <div id="library">
+          <input type="text" id="library-search" role="combobox" autocomplete="off" spellcheck="false"
+            aria-autocomplete="list" aria-expanded="false" aria-controls="library-list"
+            placeholder="z. B. Frankfurt">
+          <ul id="library-list" role="listbox" aria-label="Bibliotheken" hidden></ul>
+          <p id="library-empty" hidden>Keine Bibliothek gefunden. Vorschlagen geht unten im Abschnitt „Version und Rückmeldung“.</p>
+        </div>
+        <select id="provider" hidden></select>
+        <h3 id="credentials">Zugangsdaten</h3>
         <div id="provider-options"></div>
         <div id="save-row">
           <button type="submit" id="save-button">Speichern</button>
@@ -101,7 +107,7 @@
         </div>
         <p>
           <small>
-            Hinweis: Ihr Daten (inkl. Passwort) werden im Klartext gespeichert, so dass diese automatisch ausgefüllt werden können.<br/>
+            Hinweis: Ihre Daten (inkl. Passwort) werden im Klartext gespeichert, so dass diese automatisch ausgefüllt werden können.<br/>
           </small>
         </p>
         <h3>Wollen Sie wissen, ob sich ein direktes Abo bei einem Medium lohnt?</h3>
@@ -116,6 +122,12 @@
 
         <details>
           <summary>Weitere Einstellungen</summary>
+
+          <h3>Suche von Hand starten</h3>
+          <label>
+            <input type="checkbox" id="manualTrigger">
+            Nicht automatisch suchen, sondern erst nach Klick auf einen Knopf im Artikel
+          </label>
 
           <h3>BibBot auf diesen Seiten deaktivieren</h3>
           <p>Wenn Sie auf diesen Seiten ein Abo haben, können Sie BibBot für diese Seiten deaktivieren.</p>
@@ -180,7 +192,7 @@
       <hr>
       <p>
         <small>
-          BibBot ist von <a href="https://stefanwehrmeyer.com/">Stefan Wehrmeyer</a>, dies ist eine inoffizielle Variante: <a href="https://github.com/alxoe/bibbot-plus">BibBot Plus</a> -
+          <a href="https://github.com/alxoe/bibbot-plus">BibBot Plus</a> beruht auf BibBot von <a href="https://stefanwehrmeyer.com/">Stefan Wehrmeyer</a> -
           <a href="https://github.com/stefanw/bibbot">Originalprojekt</a>
         </small>
       </p>

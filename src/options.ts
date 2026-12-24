@@ -1,6 +1,7 @@
 import * as browser from 'webextension-polyfill'
 
 import { storageDefaults } from './const.js'
+import { setupLibrarySearch } from './library_search.js'
 import providers from './providers.js'
 import sites from './sites.js'
 import { StorageItems } from './types.js'
@@ -12,6 +13,7 @@ type InputOptions = {
   checkUpdates?: HTMLInputElement
   saveArticle?: HTMLInputElement
   disableSites?: HTMLSelectElement
+  manualTrigger?: HTMLInputElement
 }
 
 let currentPermissions: browser.Permissions.AnyPermissions | null = null
@@ -24,7 +26,39 @@ function showOptions() {
     el.hidden = true
   })
   document.getElementById(provider + '.options').hidden = null
+  document.getElementById('credentials').hidden =
+    Object.keys(providers[provider].options).length === 0
   checkPermissions()
+}
+
+function getCityInput(provider: string) {
+  const option = Object.values(providers[provider].options).find(
+    ({ suggestions }) => suggestions,
+  )
+  return (
+    option &&
+    <HTMLInputElement>(
+      document.getElementById(`${provider}.options.${option.id}`)
+    )
+  )
+}
+
+const librarySearch = setupLibrarySearch(({ provider, city }) => {
+  const select = getInputs().provider
+  select.value = provider
+  const cityInput = getCityInput(provider)
+  if (cityInput) {
+    cityInput.value = city
+  }
+  resetSaveButton()
+  showSaveStatus('')
+  // Blendet die passenden Felder ein und speichert
+  select.dispatchEvent(new Event('change'))
+})
+
+function showLibrary() {
+  const provider = getInputs().provider.value
+  librarySearch.show(provider, getCityInput(provider)?.value)
 }
 
 function getInputs() {
@@ -35,6 +69,7 @@ function getInputs() {
     'checkUpdates',
     'saveArticle',
     'disableSites',
+    'manualTrigger',
   ].forEach((id) => {
     inputs[id] = <HTMLInputElement | HTMLSelectElement>(
       document.getElementById(id)
@@ -49,6 +84,7 @@ function restore() {
     inputs.provider.value = items.provider
     inputs.keepStats.checked = items.keepStats
     inputs.checkUpdates.checked = items.checkUpdates
+    inputs.manualTrigger.checked = items.manualTrigger
     inputs.saveArticle.value = items.saveArticle || ''
 
     if (items.providerOptions) {
@@ -65,6 +101,7 @@ function restore() {
       }
     }
     showOptions()
+    showLibrary()
 
     // disableSites
     Object.keys(sites)
@@ -130,24 +167,18 @@ function restore() {
       input.name = providerKey + '.options.' + option.id
       input.id = providerKey + '.options.' + option.id
 
+      // Die Bibliothek selbst wird über das Suchfeld gesetzt
+      label.hidden = input.hidden = !!option.suggestions
       optionsContainer.appendChild(label)
       optionsContainer.appendChild(input)
 
       if (option.suggestions) {
-        const datalist = document.createElement('datalist')
-        datalist.id = input.id + '.suggestions'
         const libraryList = document.createElement('ul')
         option.suggestions.forEach(({ city, name }) => {
-          const suggestion = document.createElement('option')
-          suggestion.value = name
-          suggestion.label = city
-          datalist.appendChild(suggestion)
           const library = document.createElement('li')
           library.innerText = name.includes(city) ? name : `${city}: ${name}`
           libraryList.appendChild(library)
         })
-        input.setAttribute('list', datalist.id)
-        optionsContainer.appendChild(datalist)
         listItem.appendChild(libraryList)
       }
     }
@@ -155,12 +186,16 @@ function restore() {
   }
 
   Array.from(
-    document.querySelectorAll('form input, form select, #checkUpdates'),
+    document.querySelectorAll(
+      'form input:not(#library-search), form select, #checkUpdates',
+    ),
   ).forEach((el) => {
     el.addEventListener('change', () => save())
     // Beim Tippen warten: Der Browser erlaubt nur wenige Schreibvorgänge
     let typing: ReturnType<typeof setTimeout> | undefined
-    el.addEventListener('keyup', () => {
+    el.addEventListener('input', () => {
+      resetSaveButton()
+      showSaveStatus('')
       clearTimeout(typing)
       typing = setTimeout(() => save(), 500)
     })
@@ -190,6 +225,35 @@ function showSaveStatus(text: string, error = false) {
   status.classList.toggle('error', error)
 }
 
+// Eingaben speichert BibBot im Hintergrund, erst der Klick bekommt eine Antwort
+let confirmTimer: ReturnType<typeof setTimeout> | undefined
+function resetSaveButton() {
+  clearTimeout(confirmTimer)
+  const button = document.getElementById('save-button')
+  button.innerText = 'Speichern'
+  button.classList.remove('saved')
+}
+
+async function confirmSave() {
+  const permissionMissing = await checkPermissions()
+  const button = document.getElementById('save-button')
+  button.innerText = 'Gespeichert ✓'
+  button.classList.add('saved')
+  clearTimeout(confirmTimer)
+  confirmTimer = setTimeout(resetSaveButton, 4000)
+  const missing = getMissingFields()
+  if (missing.length > 0) {
+    showSaveStatus(`Noch leer: ${missing.join(', ')}`, true)
+  } else if (permissionMissing) {
+    showSaveStatus(
+      'Bitte noch die Berechtigung für die Login-Seite erlauben.',
+      true,
+    )
+  } else {
+    showSaveStatus('Fertig, Sie können diese Seite jetzt schließen.')
+  }
+}
+
 function getMissingFields(): string[] {
   const providerKey = getInputs().provider.value
   return Object.values(providers[providerKey].options)
@@ -199,7 +263,9 @@ function getMissingFields(): string[] {
           document.getElementById(`${providerKey}.options.${id}`)
         )).value.trim(),
     )
-    .map(({ display }) => display.replace(/( \(.*\))?:?$/, ''))
+    .map(({ display, suggestions }) =>
+      suggestions ? 'Bibliothek' : display.replace(/( \(.*\))?:?$/, ''),
+    )
 }
 
 async function save(): Promise<boolean> {
@@ -227,15 +293,21 @@ async function save(): Promise<boolean> {
     providerOptions,
     saveArticle: inputs.saveArticle.value,
     disabledSites,
+    manualTrigger: inputs.manualTrigger.checked,
   }
   if (!values.keepStats) {
     values.stats = {}
   }
 
   // Zuerst anfragen: Firefox erlaubt das nur direkt nach einem Klick
-  requestPermissions(providers[provider].permissions).catch((e) =>
-    console.log('Permissions not requested', e),
-  )
+  requestPermissions(providers[provider].permissions)
+    .then((granted) => {
+      // Die Antwort auf die Nachfrage des Browsers kommt erst nach dem Speichern
+      if (granted && document.querySelector('#save-button.saved')) {
+        confirmSave()
+      }
+    })
+    .catch((e) => console.log('Permissions not requested', e))
   try {
     await browser.storage.sync.set(values)
   } catch (e) {
@@ -243,7 +315,6 @@ async function save(): Promise<boolean> {
     showSaveStatus('Speichern hat nicht geklappt, bitte noch einmal.', true)
     return false
   }
-  showSaveStatus('Gespeichert ✓')
   return true
 }
 
@@ -330,10 +401,11 @@ async function showVersion(force = false) {
 
 document.querySelector('form').addEventListener('submit', (e) => {
   e.preventDefault()
+  resetSaveButton()
+  showSaveStatus('')
   save().then((saved) => {
-    const missing = getMissingFields()
-    if (saved && missing.length > 0) {
-      showSaveStatus(`Gespeichert ✓ Noch leer: ${missing.join(', ')}`)
+    if (saved) {
+      return confirmSave()
     }
   })
 })

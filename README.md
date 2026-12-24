@@ -3,8 +3,14 @@
 **Zeitungsartikel hinter der Paywall über die eigene Bibliothek lesen, mit Login für alle 139 Bibliotheken der
 eBibliotheken Hessen** (Frankfurt, Wiesbaden, Kassel, Darmstadt, Offenbach, Hanau, Gießen, Marburg, Fulda und viele mehr).
 
+![So funktioniert es: 1. Artikel mit Bezahlschranke, 2. BibBot fragt deine Bibliothek, 3. Artikel lesen](docs/bilder/ablauf.png)
+
 BibBot ist eine Browser-Erweiterung für Chrome und Firefox. Sie sucht einen Bezahlartikel in der Pressedatenbank Genios, zu der
 deine Bibliothek Zugang hat, und setzt den Text in die Zeitungsseite ein. Du brauchst nur einen gültigen Bibliotheksausweis.
+
+**[Herunterladen](#download)** | **[Einrichten](#einrichtung)** | **[Zeitungen](#zeitungen)** | **[Mitmachen](#mitmachen)**
+
+⭐ **Hilft dir BibBot Plus? Dann gib dem Projekt oben rechts einen Stern.** So finden es auch andere Leser und Bibliotheken.
 
 > Inoffizielle Variante von [BibBot](https://github.com/stefanw/bibbot) von Stefan Wehrmeyer mit Schwerpunkt Hessen.
 > Der Hessen-Login ist dem Originalprojekt als [PR 761](https://github.com/stefanw/bibbot/pull/761) angeboten.
@@ -60,21 +66,37 @@ oben auf **Watch**, dann **Custom** und **Releases**.
 
 ### Einrichtung
 
-1. In den Einstellungen der Erweiterung ist **eBibliotheken Hessen** schon ausgewählt.
-2. Ort eintippen und die eigene Bibliothek aus der Liste wählen.
-3. Ausweisnummer und Passwort eintragen, auf **Speichern** klicken und die Berechtigung für die Login-Seite bestätigen.
+1. In den Einstellungen der Erweiterung den Ort eintippen und die eigene Bibliothek aus der Liste wählen.
+2. Ausweisnummer und Passwort eintragen.
+3. Auf **Speichern** klicken und die Berechtigung für die Login-Seite erlauben.
+
+<img src="docs/bilder/bibliothek-suchen.png" alt="Bibliothek suchen: Schon nach wenigen Buchstaben erscheinen die passenden Orte" width="560">
 
 Beim ersten Artikel und immer wieder, wenn die Sitzung abgelaufen ist, kann die Bibliothek eine Anmeldung oder Bestätigung verlangen. BibBot zeigt
 dann auf der Zeitungsseite einen orangen Hinweis mit Knopf zum geöffneten Tab. **[Hilfe zur Anmeldung mit Bildern](docs/anmeldung.md)**
 
+<img src="docs/bilder/hinweis-bestaetigen.png" alt="Oranger Hinweis auf der Zeitungsseite mit dem Knopf Zum geöffneten Tab" width="560">
+
+Soll BibBot nicht jeden Bezahlartikel automatisch suchen, schalte unter **Weitere Einstellungen** die Suche von Hand ein. Dann steht im Artikel
+ein Knopf, und gesucht wird erst nach einem Klick darauf.
+
 Die Zugangsdaten bleiben im Speicher des Browsers (unverschlüsselt) und werden nur auf der Login-Seite der Bibliothek eingetragen.
 
-## Rückmeldung
+## Mitmachen
 
-- [Problem melden](https://github.com/alxoe/bibbot-plus/issues/new?template=fehler.yml)
-- [Sagen, ob es mit deiner Bibliothek klappt](https://github.com/alxoe/bibbot-plus/issues/new?template=bibliothek.yml)
-- [Zeitung vorschlagen](https://github.com/alxoe/bibbot-plus/issues/new?template=zeitung.yml)
-- [Fragen und Ideen](https://github.com/alxoe/bibbot-plus/discussions)
+BibBot Plus lebt davon, dass Menschen mit verschiedenen Ausweisen und Zeitungen es ausprobieren. Programmieren muss man dafür nicht können:
+
+| Was hilft | So geht es |
+| --- | --- |
+| ⭐ **Stern geben** | oben rechts auf der Projektseite auf **Star** klicken, damit andere das Projekt finden |
+| 📚 **Bibliothek testen** | [Kurz schreiben, ob es mit deiner Bibliothek klappt](https://github.com/alxoe/bibbot-plus/issues/new?template=bibliothek.yml), auch wenn alles läuft. Bestätigt ist bisher nur Frankfurt |
+| 📰 **Zeitung vorschlagen** | [Link zu einem Bezahlartikel schicken](https://github.com/alxoe/bibbot-plus/issues/new?template=zeitung.yml). Die Zeitung muss in Genios stehen |
+| 🐞 **Problem melden** | [Fehler beschreiben](https://github.com/alxoe/bibbot-plus/issues/new?template=fehler.yml), am besten mit Link zum Artikel |
+| 💬 **Fragen und Ideen** | [In den Discussions schreiben](https://github.com/alxoe/bibbot-plus/discussions) |
+| 📣 **Weitersagen** | Freunden, im Kollegenkreis oder in deiner Bibliothek davon erzählen |
+
+Du arbeitest in einer Bibliothek und möchtest, dass euer Zugang unterstützt wird? Melde dich gern, ein Hinweis zum Anmeldeweg reicht für den Anfang.
+Änderungen am Code sind als Pull Request willkommen, der Aufbau steht unter [Development](#development).
 
 Bitte nie Ausweisnummer oder Passwort mitschicken, alles dort ist öffentlich.
 
@@ -228,17 +250,17 @@ verfügbar sind, hängt vom Genios-Paket ab (Stand der Liste: 23.12.2026).
 <details>
 <summary><b>Alle Seiten anzeigen</b></summary>
 
-aachener-zeitung.de, aargauerzeitung.ch, abendblatt.de, aerztezeitung.de, appenzellerzeitung.ch, augsburger-allgemeine.de, badische-zeitung.de, berliner-zeitung.de, bernerzeitung.ch, businessinsider.de, capital.de, derbund.ch, diepresse.com, dnn.de, echo-online.de, falter.at, faz.net, freiepresse.de, freizeit.at, ga.de, geo.de, handelsblatt.com, haz.de, heise.de, idowa.de, iz.de, kleinezeitung.at, ksta.de, kurier.at, landbote.ch, lr-online.de, luzernerzeitung.ch, lvz.de, manager-magazin.de, maz-online.de, mittelbayerische.de, mopo.de, morgenpost.de, moz.de, mz.de, nachrichten.at, nn.de, nordkurier.de, noz.de, nwzonline.de, nzz.ch, ostsee-zeitung.de, otz.de, rp-online.de, ruhrnachrichten.de, rundschau-online.de, saarbruecker-zeitung.de, saechsische.de, shz.de, sn.at, spiegel.de, stern.de, stimme.de, stuttgarter-nachrichten.de, stuttgarter-zeitung.de, sueddeutsche.de, swp.de, sz-magazin.sueddeutsche.de, tagblatt.ch, tagblatt.de, tagesanzeiger.ch, tagesspiegel.de, thueringer-allgemeine.de, thurgauerzeitung.ch, toggenburgertagblatt.ch, vn.at, waz.de, welt.de, wilerzeitung.ch, wiwo.de, zeit.de, zofingertagblatt.ch, zugerzeitung.ch
+aachener-zeitung.de, aargauerzeitung.ch, abendblatt.de, abendzeitung-muenchen.de, aerztezeitung.de, appenzellerzeitung.ch, augsburger-allgemeine.de, badische-zeitung.de, berliner-zeitung.de, bernerzeitung.ch, businessinsider.de, capital.de, derbund.ch, diepresse.com, dnn.de, echo-online.de, falter.at, faz.net, freiepresse.de, freizeit.at, ga.de, geo.de, handelsblatt.com, haz.de, heise.de, idowa.de, insuedthueringen.de, iz.de, kleinezeitung.at, ksta.de, kurier.at, landbote.ch, lr-online.de, luzernerzeitung.ch, lvz.de, mainpost.de, manager-magazin.de, maz-online.de, mittelbayerische.de, mopo.de, morgenpost.de, moz.de, mz.de, nachrichten.at, nn.de, nordkurier.de, noz.de, nwzonline.de, nzz.ch, ostsee-zeitung.de, otz.de, rp-online.de, ruhrnachrichten.de, rundschau-online.de, saarbruecker-zeitung.de, saechsische.de, shz.de, sn.at, spiegel.de, stern.de, stimme.de, stuttgarter-nachrichten.de, stuttgarter-zeitung.de, sueddeutsche.de, swp.de, sz-magazin.sueddeutsche.de, tagblatt.ch, tagblatt.de, tagesanzeiger.ch, tagesspiegel.de, thueringer-allgemeine.de, thurgauerzeitung.ch, toggenburgertagblatt.ch, vn.at, waz.de, welt.de, wilerzeitung.ch, wiwo.de, zeit.de, zofingertagblatt.ch, zugerzeitung.ch
 
 </details>
 
 Gegenüber dem Original (0.40.8) neu oder repariert:
 
-- **Neu:** faz.net, echo-online.de, otz.de sowie Schweizer Regionalzeitungen (u. a. Berner Zeitung, Der Bund, Tagblatt, Luzerner Zeitung)
-- **Repariert:** Spiegel, WAZ, Stuttgarter Zeitung, Stuttgarter Nachrichten, NZZ, Badische Zeitung, shz.de, lr-online.de, manager magazin, Stern u. a.
+- **Neu:** Main-Post, Abendzeitung München, inSüdthüringen, faz.net, echo-online.de, otz.de sowie Schweizer Regionalzeitungen (u. a. Berner Zeitung, Der Bund, Tagblatt, Luzerner Zeitung)
+- **Repariert:** Spiegel, WAZ, Stuttgarter Zeitung, Stuttgarter Nachrichten, NZZ, Badische Zeitung, Wirtschaftswoche, shz.de, lr-online.de, manager magazin, Stern u. a.
 - **Bessere Trefferauswahl bei Genios:** Bei Spiegel, F.A.Z. und den Stuttgarter Zeitungen wird der gefundene Artikel mit dem gesuchten verglichen
 
-Die Korrekturen stammen aus offenen Pull Requests im Original (533, 541, 576, 577, 690, 716, 726, 742, 749, 752, 753, 755, 756, 757, 758) und aus
+Die Korrekturen stammen aus offenen Pull Requests im Original (533, 541, 576, 577, 690, 716, 726, 731, 733, 742, 745, 749, 752, 753, 755, 756, 757, 758) und aus
 den Forks von [derJacobi](https://github.com/derJacobi/bibbot) und [RideMyByte](https://github.com/RideMyByte/bibbot). Danke an alle, die sie geschrieben haben.
 
 ## Development
