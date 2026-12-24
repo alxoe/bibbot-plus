@@ -64,8 +64,8 @@ oben auf **Watch**, dann **Custom** und **Releases**.
 2. Ort eintippen und die eigene Bibliothek aus der Liste wählen.
 3. Ausweisnummer und Passwort eintragen, auf **Speichern** klicken und die Berechtigung für die Login-Seite bestätigen.
 
-Beim ersten Artikel kann die Bibliothek oder Genios eine Eingabe verlangen. BibBot zeigt dann auf der Zeitungsseite einen orangen Hinweis mit
-Knopf zum geöffneten Tab.
+Beim ersten Artikel und immer wieder, wenn die Sitzung abgelaufen ist, kann die Bibliothek eine Anmeldung oder Bestätigung verlangen. BibBot zeigt
+dann auf der Zeitungsseite einen orangen Hinweis mit Knopf zum geöffneten Tab. **[Hilfe zur Anmeldung mit Bildern](docs/anmeldung.md)**
 
 Die Zugangsdaten bleiben im Speicher des Browsers (unverschlüsselt) und werden nur auf der Login-Seite der Bibliothek eingetragen.
 

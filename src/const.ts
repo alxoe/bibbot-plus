@@ -9,6 +9,7 @@ export const FAILED_MESSAGE = 'failed'
 export const ABORT_MESSAGE = 'abort'
 export const STATUS_MESSAGE = 'status'
 export const PROJECT_URL = 'https://github.com/alxoe/bibbot-plus'
+export const HELP_URL = `${PROJECT_URL}/blob/main/docs/anmeldung.md`
 export const DEFAULT_PROVIDER = 'login.ebibliotheken-hessen.de'
 
 export const storageDefaults: StorageItems = {

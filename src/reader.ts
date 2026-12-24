@@ -132,6 +132,7 @@ class Reader {
     this.postMessage({
       type: FAILED_MESSAGE,
       message: event.message,
+      helpUrl: event.helpUrl,
     })
     this.cleanUp()
   }

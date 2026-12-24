@@ -4,6 +4,7 @@ import {
   ABORT_MESSAGE,
   FAILED_MESSAGE,
   GOTOTAB_MESSAGE,
+  HELP_URL,
   INIT_MESSAGE,
   LOG_NAME,
   PORT_NAME,
@@ -16,6 +17,7 @@ import {
   BOT_ID,
   DUPLICATE_ID,
   FAILED_HTML,
+  INFO_ID,
   LOADER_HTML,
   LOADER_ID,
   MESSAGE_ID,
@@ -40,6 +42,7 @@ class SiteBot implements SiteBotInterface {
   container: HTMLElement | null
   extractor: Extractor
   port?: browser.Runtime.Port | null
+  helpUrl: string
 
   constructor(site: Site, root: HTMLElement, domain = null) {
     this.site = site
@@ -48,6 +51,7 @@ class SiteBot implements SiteBotInterface {
     this.extractor = new Extractor(site, root, this)
     this.shadow = null
     this.container = null
+    this.helpUrl = HELP_URL
 
     this.onDisconnect = this.onDisconnect.bind(this)
     this.onMessage = this.onMessage.bind(this)
@@ -153,26 +157,62 @@ class SiteBot implements SiteBotInterface {
     this.shadow.querySelector<HTMLElement>(`#${ATTENTION_ID}`).hidden = true
   }
 
-  showInteractionRequired(hint?: string) {
+  goToTab() {
+    const message: GoToTabMessage = {
+      type: GOTOTAB_MESSAGE,
+    }
+    this.postMessage(message)
+  }
+
+  makeButton(label: string) {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.textContent = label
+    button.addEventListener('click', (e) => {
+      e.preventDefault()
+      this.goToTab()
+    })
+    return button
+  }
+
+  makeHelpLink(label: string) {
+    const link = document.createElement('a')
+    link.href = this.helpUrl
+    link.target = '_blank'
+    link.rel = 'noopener'
+    link.textContent = label
+    return link
+  }
+
+  // Der Tab öffnet sich im Hintergrund, das übersieht man leicht
+  showTabInfo(library: string) {
+    const info: HTMLElement = this.shadow.querySelector(`#${INFO_ID}`)
+    info.replaceChildren(
+      `BibBot hat dafür im Hintergrund einen neuen Tab geöffnet („${library}“). Meist ist dort nichts zu tun. Beim ersten Mal und wenn die Sitzung abgelaufen ist, kann eine Anmeldung oder Bestätigung nötig sein. `,
+      this.makeButton('Tab ansehen'),
+      ' | ',
+      this.makeHelpLink('Hilfe zur Anmeldung'),
+    )
+    info.hidden = false
+  }
+
+  showInteractionRequired(hint?: string, heading?: string) {
     this.hideLoading()
+    this.shadow.querySelector<HTMLElement>(`#${INFO_ID}`).hidden = true
     this.shadow.querySelector(`#${MESSAGE_ID}`).textContent = ''
     const attention: HTMLElement = this.shadow.querySelector(`#${ATTENTION_ID}`)
     const title = document.createElement('strong')
-    title.textContent = 'Bitte einmal in den geöffneten Tab wechseln'
+    title.textContent = heading || 'Bitte einmal in den geöffneten Tab wechseln'
     const text = document.createElement('span')
     text.textContent =
       hint ||
       'Dort ist eine Eingabe nötig, danach geht es hier von allein weiter.'
-    const button = document.createElement('button')
-    button.textContent = 'Zum geöffneten Tab'
-    button.addEventListener('click', (e) => {
-      e.preventDefault()
-      const message: GoToTabMessage = {
-        type: GOTOTAB_MESSAGE,
-      }
-      this.postMessage(message)
-    })
-    attention.replaceChildren(title, text, button)
+    attention.replaceChildren(
+      title,
+      text,
+      this.makeButton('Zum geöffneten Tab'),
+      this.makeHelpLink('Hilfe mit Bildern'),
+    )
     attention.hidden = false
   }
 
@@ -215,8 +255,12 @@ class SiteBot implements SiteBotInterface {
       return
     }
     if (event.type === STATUS_MESSAGE) {
+      this.helpUrl = event.helpUrl || this.helpUrl
+      if (event.library) {
+        this.showTabInfo(event.library)
+      }
       if (event.action === 'interaction_required') {
-        this.showInteractionRequired(event.message)
+        this.showInteractionRequired(event.message, event.title)
       } else if (event.message) {
         this.showUpdate(event.message)
       }
@@ -225,6 +269,8 @@ class SiteBot implements SiteBotInterface {
 
     if (event.type === FAILED_MESSAGE) {
       this.hideLoading()
+      this.shadow.querySelector<HTMLElement>(`#${INFO_ID}`).hidden = true
+      this.helpUrl = event.helpUrl || this.helpUrl
       this.fail(event.message)
       return
     }
@@ -254,7 +300,7 @@ class SiteBot implements SiteBotInterface {
     report.target = '_blank'
     report.rel = 'noopener'
     report.textContent = 'Problem auf GitHub melden'
-    messageEl.append(report)
+    messageEl.append(this.makeHelpLink('Hilfe zur Anmeldung'), ' | ', report)
     this.showPaywall()
   }
 

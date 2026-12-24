@@ -2,7 +2,7 @@ import * as browser from 'webextension-polyfill'
 
 import Reader from './reader.js'
 import update from './update.js'
-import { checkVersion, scheduleVersionCheck } from './version.js'
+import { checkVersion, reserveBadge, scheduleVersionCheck } from './version.js'
 
 function openOptionsPage(details: browser.Runtime.OnInstalledDetailsType) {
   if (details.reason === 'install') {
@@ -19,7 +19,9 @@ function openOptionsPage(details: browser.Runtime.OnInstalledDetailsType) {
 browser.runtime.onInstalled.addListener(openOptionsPage)
 // Läuft bei jedem Start des Hintergrundskripts, fragt aber höchstens einmal
 // am Tag nach und setzt den Hinweis am Symbol nach einem Update zurück
-checkVersion().catch(console.error)
+reserveBadge(false)
+  .then(() => checkVersion())
+  .catch(console.error)
 scheduleVersionCheck().catch(console.error)
 
 function portConnected(port: browser.Runtime.Port) {

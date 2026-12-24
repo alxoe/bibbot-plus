@@ -814,6 +814,7 @@ const providers: Providers = {
         domain: 'bib-hessen.genios.de',
       },
     },
+    loginForm: '#card_number',
     login: [
       [
         { message: 'Bibliothekskonto wird eingeloggt...' },
@@ -836,7 +837,7 @@ const providers: Providers = {
         // Ist das Formular noch da, hat die Anmeldung nicht geklappt
         {
           captcha: '#card_number',
-          hint: 'Die Anmeldung bei der Bibliothek ist noch nicht abgeschlossen. Bitte im geöffneten Tab anmelden, danach geht es hier von allein weiter.',
+          hint: 'Die Anmeldung bei der Bibliothek hat nicht geklappt. Bitte im geöffneten Tab anmelden, danach geht es hier von allein weiter. Kommt das jedes Mal, stimmen Bibliothek, Ausweisnummer oder Passwort in den BibBot-Einstellungen nicht.',
           skipToNext: true,
         },
       ],

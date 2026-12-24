@@ -1,6 +1,12 @@
 import * as browser from 'webextension-polyfill'
 
-import { FAILED_MESSAGE, STATUS_MESSAGE, SUCCESS_MESSAGE } from './const.js'
+import {
+  DEFAULT_PROVIDER,
+  FAILED_MESSAGE,
+  HELP_URL,
+  STATUS_MESSAGE,
+  SUCCESS_MESSAGE,
+} from './const.js'
 import { isSearchableQuery } from './genios_match.js'
 import providers from './providers.js'
 import sources from './sources.js'
@@ -13,9 +19,19 @@ import {
   Source,
 } from './types.js'
 import { interpolate } from './utils.js'
+import { setWaiting } from './waiting.js'
 
 // Danach wird auf den geöffneten Tab hingewiesen
 const WAIT_HINT_DELAY = 20 * 1000
+// So lange wartet BibBot auf eine Eingabe im geöffneten Tab
+const MAX_WAIT = 15 * 60 * 1000
+
+// Seiten, auf denen nur der Mensch weiterkommt. Nutzungsbedingungen
+// bestätigt BibBot nicht selbst.
+enum GATE {
+  TERMS = 'terms',
+  LOGIN = 'login',
+}
 
 enum PHASE {
   LOGIN = 'login',
@@ -38,6 +54,8 @@ class SourceBot {
   tabRunner: TabRunner
   done: boolean
   waitHint?: ReturnType<typeof setTimeout>
+  giveUp?: ReturnType<typeof setTimeout>
+  loginRepeated: boolean
 
   constructor(
     sourceId,
@@ -76,6 +94,11 @@ class SourceBot {
     this.onTabUpdated = this.onTabUpdated.bind(this)
     this.onTabRemoved = this.onTabRemoved.bind(this)
     this.done = false
+    this.loginRepeated = false
+  }
+
+  getHelpUrl() {
+    return `${HELP_URL}#${this.providerId === DEFAULT_PROVIDER ? 'hessen' : 'andere-bibliotheken'}`
   }
 
   getParams() {
@@ -118,6 +141,11 @@ class SourceBot {
     this.tabRunner = new TabRunner(tab.id, this.userData, this.articleInfo)
     browser.tabs.onUpdated.addListener(this.onTabUpdated)
     browser.tabs.onRemoved.addListener(this.onTabRemoved)
+    this.callback({
+      type: STATUS_MESSAGE,
+      library: this.provider.name,
+      helpUrl: this.getHelpUrl(),
+    })
     this.startWaitHint()
   }
 
@@ -126,13 +154,35 @@ class SourceBot {
   startWaitHint() {
     clearTimeout(this.waitHint)
     this.waitHint = setTimeout(() => {
-      this.callback({
-        type: STATUS_MESSAGE,
-        action: 'interaction_required',
-        message:
-          'Das dauert länger als üblich. Vielleicht wartet die Bibliothek oder Genios auf eine Eingabe, zum Beispiel eine Anmeldung. Bitte im geöffneten Tab nachsehen. Geht es danach hier nicht weiter, diese Seite neu laden.',
+      this.waitForUser({
+        title: 'Das dauert länger als üblich',
+        message: `Vielleicht wartet „${this.provider.name}“ auf eine Anmeldung oder Bestätigung. Bitte im geöffneten Tab nachsehen und erledigen, was dort verlangt wird. Geht es danach hier nicht weiter, diese Seite neu laden.`,
       })
     }, WAIT_HINT_DELAY)
+  }
+
+  waitForUser(message: { title?: string; message?: string }) {
+    clearTimeout(this.waitHint)
+    clearTimeout(this.giveUp)
+    this.giveUp = setTimeout(
+      () =>
+        this.fail(
+          'Im geöffneten Tab ist 15 Minuten lang nichts passiert. Bitte dort anmelden oder bestätigen und danach diese Seite neu laden.',
+        ),
+      MAX_WAIT,
+    )
+    setWaiting(this, true).catch(console.error)
+    this.callback({
+      type: STATUS_MESSAGE,
+      action: 'interaction_required',
+      ...message,
+    })
+  }
+
+  stopWaiting() {
+    clearTimeout(this.waitHint)
+    clearTimeout(this.giveUp)
+    setWaiting(this, false).catch(console.error)
   }
 
   onTabRemoved(tabId) {
@@ -142,7 +192,7 @@ class SourceBot {
   }
 
   cleanUp() {
-    clearTimeout(this.waitHint)
+    this.stopWaiting()
     browser.tabs.onUpdated.removeListener(this.onTabUpdated)
     browser.tabs.onRemoved.removeListener(this.onTabRemoved)
   }
@@ -157,12 +207,82 @@ class SourceBot {
     }
     if (changeInfo.status === 'complete') {
       console.log('tab load complete', tabId)
+      this.stopWaiting()
       this.startWaitHint()
       this.runNextSourceStep()
     }
   }
 
+  // Verlangt die Seite im Tab gerade etwas, das nur der Mensch erledigen kann?
+  async findGate(): Promise<GATE | null> {
+    const loginForm =
+      this.phase === PHASE.SEARCH ? this.provider.loginForm || null : null
+    try {
+      const result = await (
+        chrome.scripting || browser.scripting
+      ).executeScript({
+        target: {
+          tabId: this.tabId,
+        },
+        func: (loginForm) => {
+          if (
+            document.querySelector('input[type="checkbox"]') !== null &&
+            /Bedingungen des Anbieters akzeptieren/i.test(
+              document.body.textContent.replace(/\s+/g, ' '),
+            )
+          ) {
+            return 'terms'
+          }
+          return loginForm && document.querySelector(loginForm) !== null
+            ? 'login'
+            : null
+        },
+        args: [loginForm],
+      })
+      return result[0].result as GATE | null
+    } catch (e) {
+      // Kein Zugriff auf die Seite, der normale Ablauf meldet den Fehler
+      console.log('gate check failed', e)
+      return null
+    }
+  }
+
+  // Liefert true, wenn auf den Menschen gewartet wird
+  async handleGate(): Promise<boolean> {
+    const gate = await this.findGate()
+    if (gate === null) {
+      return false
+    }
+    if (gate === GATE.LOGIN && !this.loginRepeated) {
+      // Sitzung abgelaufen: noch einmal mit den gespeicherten Daten anmelden
+      this.loginRepeated = true
+      this.phase = PHASE.LOGIN
+      this.step = 0
+      return false
+    }
+    // Danach geht es mit der Suche von vorn los, denn der Tab landet nach der
+    // Eingabe auf der Startseite der Datenbank
+    if (this.phase === PHASE.SEARCH) {
+      this.step = 0
+    }
+    this.waitForUser(
+      gate === GATE.TERMS
+        ? {
+            title: 'Bitte die Nutzungsbedingungen bestätigen',
+            message: `Die Anmeldung bei „${this.provider.name}“ hat geklappt. Im geöffneten Tab beide Häkchen setzen und auf „Bestätigen & Weiter“ klicken. Danach sucht BibBot von allein weiter, diese Seite also offen lassen. Die Abfrage kommt wieder, wenn die Sitzung abgelaufen ist.`,
+          }
+        : {
+            title: 'Bitte neu anmelden',
+            message: `„${this.provider.name}“ verlangt eine neue Anmeldung. Bitte im geöffneten Tab anmelden, danach geht es hier von allein weiter.`,
+          },
+    )
+    return true
+  }
+
   async runNextSourceStep() {
+    if (await this.handleGate()) {
+      return
+    }
     const loggedIn = await this.isLoggedIn()
     if (loggedIn) {
       this.step = 0
@@ -173,7 +293,9 @@ class SourceBot {
 
   async isLoggedIn() {
     if (this.phase === PHASE.LOGIN && this.step === 0) {
-      const result = await (chrome.scripting || browser.scripting).executeScript({
+      const result = await (
+        chrome.scripting || browser.scripting
+      ).executeScript({
         target: {
           tabId: this.tabId,
         },
@@ -184,6 +306,24 @@ class SourceBot {
       return result[0].result
     }
     return false
+  }
+
+  // Im Zweifel true, damit kein falscher Hinweis auf die Anmeldung erscheint
+  async hasLoggedInMark(): Promise<boolean> {
+    try {
+      const result = await (
+        chrome.scripting || browser.scripting
+      ).executeScript({
+        target: {
+          tabId: this.tabId,
+        },
+        func: (selector) => document.querySelector(selector) !== null,
+        args: [this.source.loggedIn],
+      })
+      return result[0].result as boolean
+    } catch {
+      return true
+    }
   }
 
   getActionList() {
@@ -206,12 +346,22 @@ class SourceBot {
     )
   }
 
+  describeProgress() {
+    if (this.phase === PHASE.LOGIN) {
+      return `Schritt 1 von 3: Anmeldung bei „${this.provider.name}“ …`
+    }
+    if (this.step === 0) {
+      return 'Schritt 2 von 3: Artikel wird in der Pressedatenbank gesucht …'
+    }
+    return 'Schritt 3 von 3: Treffer werden geprüft und der Text wird geholt …'
+  }
+
   handleAction(action) {
     if (action.message) {
       // message does not need to run through tabrunner
       this.callback({
         type: STATUS_MESSAGE,
-        message: action.message,
+        message: this.describeProgress(),
       })
       return null
     }
@@ -236,7 +386,14 @@ class SourceBot {
         }
         result = await this.tabRunner.runAction(action)
       } catch (e) {
-        this.fail(e instanceof Error ? e.message : String(e))
+        const reason = e instanceof Error ? e.message : String(e)
+        const loggedOut =
+          this.phase === PHASE.SEARCH && !(await this.hasLoggedInMark())
+        this.fail(
+          loggedOut
+            ? `${reason}. Möglicherweise ist die Anmeldung bei „${this.provider.name}“ abgelaufen oder hat nicht geklappt. Bitte im geöffneten Tab nachsehen und diese Seite danach neu laden.`
+            : reason,
+        )
         return
       }
       if (typeof result === 'function') {
@@ -293,6 +450,7 @@ class SourceBot {
     this.callback({
       type: FAILED_MESSAGE,
       message,
+      helpUrl: this.getHelpUrl(),
     })
     this.cleanUp()
   }

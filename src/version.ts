@@ -30,8 +30,14 @@ export const isNewer = (candidate: string, current: string): boolean => {
 }
 
 export const parseTag = (tag: unknown): string | null =>
-  (typeof tag === 'string' && tag.match(/^(?:plus|hessen)-(\d+(?:\.\d+)*)$/)?.[1]) ||
+  (typeof tag === 'string' &&
+    tag.match(/^(?:plus|hessen)-(\d+(?:\.\d+)*)$/)?.[1]) ||
   null
+
+// Auch Einstellungen und Popup prüfen die Version und dürfen das „!“ nicht
+// überschreiben, deshalb liegt der Zustand im gemeinsamen Sitzungsspeicher
+export const reserveBadge = (inUse: boolean) =>
+  chrome.storage.session.set({ badgeInUse: inUse })
 
 const showBadge = async (updateAvailable: boolean) => {
   await browser.action.setBadgeText({ text: updateAvailable ? '1' : '' })
@@ -61,7 +67,9 @@ export const checkVersion = async (force = false): Promise<VersionState> => {
         credentials: 'omit',
         cache: 'no-store',
       })
-      const found = response.ok ? parseTag((await response.json()).tag_name) : null
+      const found = response.ok
+        ? parseTag((await response.json()).tag_name)
+        : null
       failed = found === null
       latest = found || latest
     } catch (e) {
@@ -78,7 +86,13 @@ export const checkVersion = async (force = false): Promise<VersionState> => {
 
   const updateAvailable =
     (checkUpdates || force) && latest !== null && isNewer(latest, current)
-  await showBadge(updateAvailable)
+  // „!“ heißt, dass gerade ein Tab auf eine Eingabe wartet, das geht vor
+  const { badgeInUse } = await chrome.storage.session.get({
+    badgeInUse: false,
+  })
+  if (!badgeInUse) {
+    await showBadge(updateAvailable)
+  }
   return { current, latest, checkedAt, updateAvailable, failed }
 }
 

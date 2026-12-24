@@ -8,7 +8,6 @@ import {
 } from './types.js'
 
 import { getFailOnMissingActionCode } from './actiontarget.js'
-import { STATUS_MESSAGE } from './const.js'
 import converters from './converters.js'
 import { requiresGeniosMatch, selectBestGeniosMatch } from './genios_match.js'
 
@@ -233,11 +232,7 @@ class TabRunner {
             return result
           }
           return (sourceBot) => {
-            sourceBot.callback({
-              type: STATUS_MESSAGE,
-              action: 'interaction_required',
-              message: action.hint,
-            })
+            sourceBot.waitForUser({ message: action.hint })
             return false
           }
         },

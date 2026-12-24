@@ -155,6 +155,10 @@ export type StatusMessage = {
   type: 'status'
   message?: string
   action?: 'interaction_required'
+  title?: string
+  // Name der Bibliothek, sobald im Hintergrund ein Tab für sie offen ist
+  library?: string
+  helpUrl?: string
 }
 
 export type SuccessMessage = {
@@ -166,6 +170,7 @@ export type SuccessMessage = {
 export type FailedMessage = {
   type: 'failed'
   message: string
+  helpUrl?: string
 }
 
 export type Message =
@@ -335,6 +340,8 @@ export interface DefaultProvider {
   }
   defaultSource?: SourceIdentifier
   start?: string
+  // Anmeldeformular: taucht es bei der Suche auf, ist die Sitzung abgelaufen
+  loginForm?: string
   login: Actions[]
   options: ProviderOptions[]
 }
