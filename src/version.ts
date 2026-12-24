@@ -8,6 +8,8 @@ const RELEASE_API =
 const CHECK_INTERVAL = 24 * 60 * 60 * 1000
 const RETRY_INTERVAL = 60 * 60 * 1000
 const ALARM_NAME = 'checkVersion'
+// Firefox holt neue Versionen der signierten Erweiterung selbst (update_url)
+const UPDATES_ITSELF = typeof browser.runtime.getBrowserInfo === 'function'
 
 export type VersionState = {
   current: string
@@ -60,7 +62,8 @@ export const checkVersion = async (force = false): Promise<VersionState> => {
   let checkedAt: number = stored.versionCheckedAt
   let failed = false
 
-  const due = checkUpdates && Date.now() - checkedAt > CHECK_INTERVAL
+  const due =
+    !UPDATES_ITSELF && checkUpdates && Date.now() - checkedAt > CHECK_INTERVAL
   if (force || due) {
     try {
       const response = await fetch(RELEASE_API, {
@@ -85,7 +88,9 @@ export const checkVersion = async (force = false): Promise<VersionState> => {
   }
 
   const updateAvailable =
-    (checkUpdates || force) && latest !== null && isNewer(latest, current)
+    ((checkUpdates && !UPDATES_ITSELF) || force) &&
+    latest !== null &&
+    isNewer(latest, current)
   // „!“ heißt, dass gerade ein Tab auf eine Eingabe wartet, das geht vor
   const { badgeInUse } = await chrome.storage.session.get({
     badgeInUse: false,

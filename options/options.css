@@ -88,3 +88,12 @@
     grid-column: 1;
   }
 }
+#update-button {
+  display: inline-block;
+  padding: 1rem 2rem;
+  border-radius: 5px;
+  background: #d00000;
+  color: #fff;
+  font-weight: bold;
+  text-decoration: none;
+}

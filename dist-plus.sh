@@ -1,7 +1,7 @@
 #!/bin/sh
 # Baut die Pakete von BibBot Plus:
 #   dist/bibbot-plus-chrome.zip   (Chrome, Edge, Brave ...)
-#   dist/bibbot-plus-firefox.zip  (Firefox ab 128)
+#   dist/bibbot-plus-firefox.zip  (Firefox ab 140)
 set -e
 cd "$(dirname "$0")"
 npm run build
@@ -17,7 +17,6 @@ const fs = require("fs")
 const file = "dist/bibbot-plus-firefox/manifest.json"
 const manifest = JSON.parse(fs.readFileSync(file, "utf8"))
 manifest.background = { scripts: ["build/background.js"], type: "module" }
-manifest.browser_specific_settings.gecko.strict_min_version = "128.0"
 fs.writeFileSync(file, JSON.stringify(manifest, null, 2) + "\n")
 '
 for browser in chrome firefox; do

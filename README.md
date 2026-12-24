@@ -24,7 +24,7 @@ This variant adds the shared login of the 139 libraries in Hesse, Germany, that 
 | Browser | Paket |
 | --- | --- |
 | Chrome, Edge, Brave, Vivaldi | [bibbot-plus-chrome.zip](https://github.com/alxoe/bibbot-plus/releases/latest/download/bibbot-plus-chrome.zip) |
-| Firefox ab Version 128 | [bibbot-plus-firefox.zip](https://github.com/alxoe/bibbot-plus/releases/latest/download/bibbot-plus-firefox.zip), [Anleitung beachten](docs/firefox.md) |
+| Firefox ab Version 140 | [bibbot-plus-firefox.zip](https://github.com/alxoe/bibbot-plus/releases/latest/download/bibbot-plus-firefox.zip), [Anleitung beachten](docs/firefox.md) |
 
 Alle Versionen stehen unter [Releases](https://github.com/alxoe/bibbot-plus/releases).
 Ist das originale BibBot installiert, dieses vorher deaktivieren, sonst arbeiten beide gleichzeitig.
@@ -80,7 +80,8 @@ dann auf der Zeitungsseite einen orangen Hinweis mit Knopf zum geöffneten Tab. 
 Soll BibBot nicht jeden Bezahlartikel automatisch suchen, schalte unter **Weitere Einstellungen** die Suche von Hand ein. Dann steht im Artikel
 ein Knopf, und gesucht wird erst nach einem Klick darauf.
 
-Die Zugangsdaten bleiben im Speicher des Browsers (unverschlüsselt) und werden nur auf der Login-Seite der Bibliothek eingetragen.
+Die Zugangsdaten liegen unverschlüsselt im Speicher des Browsers und werden nur auf der Login-Seite der Bibliothek oder der Pressedatenbank
+eingetragen. Ist die Synchronisierung des Browsers eingeschaltet, kann er sie an deine anderen Geräte übertragen. Mehr dazu: [Datenschutz](docs/datenschutz.md)
 
 ## Mitmachen
 

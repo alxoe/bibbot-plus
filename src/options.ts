@@ -388,6 +388,11 @@ async function showVersion(force = false) {
   document.getElementById('installed-version').innerText = current
   document.getElementById('latest-version').innerText = latest
   document.getElementById('update-notice').hidden = !updateAvailable
+  // Gibt es schon eine neue Version, ist Aktualisieren der nächste Schritt
+  const updateButton = document.getElementById('update-button')
+  updateButton.hidden = !updateAvailable
+  updateButton.innerText = `Auf Version ${latest} aktualisieren`
+  document.getElementById('check-version').hidden = updateAvailable
   let status = ''
   if (failed) {
     status = 'Die Prüfung bei GitHub hat nicht geklappt.'
