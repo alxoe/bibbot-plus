@@ -1,38 +1,16 @@
 # BibBot Plus in Firefox installieren
 
-**Kurz gesagt:** Im normalen Firefox läuft BibBot Plus zurzeit nur bis zum nächsten Neustart. Dauerhaft geht es in Firefox ESR, der
-Developer Edition und Nightly.
+Du brauchst Firefox 140 oder neuer am Computer. Das Paket ist von Mozilla signiert, läuft also im normalen Firefox und bleibt auch nach einem Neustart.
 
-## „Das Add-on konnte nicht installiert werden, weil es nicht verifiziert wurde“
+1. Diesen Link **in Firefox** anklicken:
+   [bibbot-plus-firefox.xpi](https://github.com/alxoe/bibbot-plus/releases/latest/download/bibbot-plus-firefox.xpi)
+2. Fragt Firefox nach, ob GitHub ein Add-on installieren darf, zustimmen.
+3. Die angezeigten Berechtigungen lesen und auf **Hinzufügen** klicken (englisch: *Add*).
 
-<img src="bilder/firefox-nicht-verifiziert.png" alt="Firefox: This add-on could not be installed because it has not been verified" width="402">
+**Firefox lädt die Datei nur herunter?** Dann `about:addons` öffnen, oben auf das **Zahnrad** klicken, **Add-on aus Datei installieren…** wählen
+(englisch: *Install Add-on From File…*) und die heruntergeladene `.xpi` auswählen.
 
-Diese Meldung ist kein Defekt des Pakets. Das normale Firefox installiert über `about:addons` nur Erweiterungen, die Mozilla signiert hat, und
-BibBot Plus ist noch nicht signiert. Nimm stattdessen einen der beiden Wege hier.
-
-## Weg 1: Normales Firefox, bis zum nächsten Neustart
-
-![Skizze: Adresse eingeben, Temporäres Add-on laden anklicken, BibBot Plus erscheint in der Liste](bilder/firefox-laden.png)
-
-1. [bibbot-plus-firefox.zip](https://github.com/alxoe/bibbot-plus/releases/latest/download/bibbot-plus-firefox.zip) herunterladen und **nicht** entpacken.
-2. `about:debugging#/runtime/this-firefox` in die Adresszeile eingeben und die Eingabetaste drücken.
-3. **Temporäres Add-on laden…** anklicken (englisch: *Load Temporary Add-on…*) und die ZIP auswählen.
-4. BibBot Plus steht jetzt unter „Temporäre Erweiterungen“. Weiter bei [Einrichten](#danach-einrichten).
-
-Nach einem Neustart von Firefox ist die Erweiterung wieder weg, dann die Schritte 2 und 3 wiederholen. Prüfe dabei auch die Einstellungen.
-
-## Weg 2: Dauerhaft in Firefox ESR, Developer Edition oder Nightly
-
-Nur diese Ausgaben erlauben Erweiterungen ohne Signatur.
-
-> Die Einstellung schaltet die Signaturprüfung für **alle** Erweiterungen in diesem Firefox ab. Installiere dort nur, was du kennst.
-
-1. `about:config` öffnen und den Warnhinweis bestätigen.
-2. Nach `xpinstall.signatures.required` suchen und den Wert auf `false` stellen.
-3. `about:addons` öffnen, oben auf das **Zahnrad** klicken und **Add-on aus Datei installieren…** wählen (englisch: *Install Add-on From File…*).
-4. `bibbot-plus-firefox.zip` auswählen und die Installation bestätigen.
-
-Im normalen Firefox hat dieser Wert keine Wirkung.
+Hattest du BibBot Plus vorher als ZIP geladen, trägst du die Zugangsdaten möglicherweise einmal neu ein.
 
 ## Danach: Einrichten
 
@@ -43,7 +21,13 @@ Im normalen Firefox hat dieser Wert keine Wirkung.
 **Es erscheint kein Kasten?** Öffne `about:addons`, dann **BibBot Plus** und den Reiter **Berechtigungen**. Dort muss der Zugriff auf die
 Zeitungsseite und auf `genios.de` eingeschaltet sein. Danach die Zeitungsseite neu laden.
 
-## Noch nicht bestätigt
+## Updates
 
-Das Paket besteht Mozillas Prüfwerkzeug ohne Fehler, ein vollständiger Durchlauf in Firefox steht aber noch aus. Klappt es bei dir oder hakt es?
-[Schreib uns kurz](https://github.com/alxoe/bibbot-plus/issues/new?template=fehler.yml), am besten mit deiner Firefox-Version.
+Neue Versionen installiert Firefox von selbst, normalerweise innerhalb eines Tages. Sofort geht es unter `about:addons` über das Zahnrad und
+**Auf Updates überprüfen** (englisch: *Check for Updates*).
+
+## Meldung „nicht verifiziert“
+
+Diese Meldung (*has not been verified*) kommt bei den alten ZIP-Dateien bis Version 1.2. Nimm stattdessen die `.xpi` von oben.
+
+Klappt etwas nicht? [Schreib uns kurz](https://github.com/alxoe/bibbot-plus/issues/new?template=fehler.yml), am besten mit deiner Firefox-Version.

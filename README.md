@@ -24,7 +24,7 @@ This variant adds the shared login of the 139 libraries in Hesse, Germany, that 
 | Browser | Paket |
 | --- | --- |
 | Chrome, Edge, Brave, Vivaldi | [bibbot-plus-chrome.zip](https://github.com/alxoe/bibbot-plus/releases/latest/download/bibbot-plus-chrome.zip) |
-| Firefox ab Version 140 | [bibbot-plus-firefox.zip](https://github.com/alxoe/bibbot-plus/releases/latest/download/bibbot-plus-firefox.zip), [Anleitung beachten](docs/firefox.md) |
+| Firefox ab Version 140 | [bibbot-plus-firefox.xpi](https://github.com/alxoe/bibbot-plus/releases/latest/download/bibbot-plus-firefox.xpi) (von Mozilla signiert) |
 
 Alle Versionen stehen unter [Releases](https://github.com/alxoe/bibbot-plus/releases).
 Ist das originale BibBot installiert, dieses vorher deaktivieren, sonst arbeiten beide gleichzeitig.
@@ -37,27 +37,23 @@ Ist das originale BibBot installiert, dieses vorher deaktivieren, sonst arbeiten
 
 ### Installation in Firefox
 
-**[Schritt für Schritt mit Bildern](docs/firefox.md)**
+1. [bibbot-plus-firefox.xpi](https://github.com/alxoe/bibbot-plus/releases/latest/download/bibbot-plus-firefox.xpi) **in Firefox** anklicken.
+2. Der Installation zustimmen.
 
-Kommt die Meldung „nicht verifiziert“ (*has not been verified*)? Das Paket ist noch nicht von Mozilla signiert, deshalb geht es nur so:
-
-- **Normales Firefox:** über `about:debugging#/runtime/this-firefox` und **Temporäres Add-on laden…**, hält bis zum nächsten Neustart.
-- **Firefox ESR, Developer Edition oder Nightly:** dauerhaft, nach einer Änderung in `about:config`.
-
-Ein vollständiger Durchlauf in Firefox steht noch aus, Rückmeldungen dazu helfen besonders.
+Das Paket ist von Mozilla signiert. Falls Firefox die Datei nur herunterlädt oder nichts passiert: [Anleitung für Firefox](docs/firefox.md)
 
 ### Updates
 
 **Neueste Version herunterladen:**
 [Chrome, Edge, Brave, Vivaldi](https://github.com/alxoe/bibbot-plus/releases/latest/download/bibbot-plus-chrome.zip) |
-[Firefox](https://github.com/alxoe/bibbot-plus/releases/latest/download/bibbot-plus-firefox.zip) |
+[Firefox](https://github.com/alxoe/bibbot-plus/releases/latest/download/bibbot-plus-firefox.xpi) |
 [Was ist neu?](https://github.com/alxoe/bibbot-plus/releases/latest)
 
 - **Chrome, Edge, Brave, Vivaldi:** ZIP in denselben Ordner entpacken wie bisher (vorhandene Dateien ersetzen) und auf
   `chrome://extensions` bei BibBot Plus auf den Neu-laden-Pfeil klicken. Die Einstellungen bleiben erhalten.
-- **Firefox:** ZIP wie bei der Installation laden.
+- **Firefox:** nichts zu tun, neue Versionen installiert Firefox von selbst.
 
-Die Erweiterung sieht einmal am Tag von selbst bei GitHub nach. Gibt es eine neue Version, erscheint eine rote **1** am BibBot-Symbol, ein
+In Chrome und verwandten Browsern sieht die Erweiterung einmal am Tag von selbst bei GitHub nach. Gibt es eine neue Version, erscheint eine rote **1** am BibBot-Symbol, ein
 Klick darauf zeigt den Knopf **Aktualisieren**. Einspielen muss man sie von Hand, abschalten kann man die Prüfung in den Einstellungen.
 
 Die installierte Version steht oben in den Einstellungen der Erweiterung, die neueste unter
@@ -340,8 +336,8 @@ Add testing data to site objects like this:
 ## Release
 
 1. Raise `version` in `manifest.json`, run `./dist-plus.sh`
-2. Create a release with the plain version as tag, for example `1.2`, and attach both ZIP files. The extension
-   reads the tag when it checks for updates.
+2. Create a release with the plain version as tag, for example `1.2`, and attach `bibbot-plus-chrome.zip` and the signed
+   `bibbot-plus-firefox.xpi` (see `docs/firefox-signieren.md`). The extension reads the tag when it checks for updates.
 
 ## Herkunft und Lizenz
 

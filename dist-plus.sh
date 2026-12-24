@@ -1,7 +1,7 @@
 #!/bin/sh
 # Baut die Pakete von BibBot Plus:
 #   dist/bibbot-plus-chrome.zip   (Chrome, Edge, Brave ...)
-#   dist/bibbot-plus-firefox.zip  (Firefox ab 140)
+#   dist/bibbot-plus-firefox.zip  (unsigniert, nur für den Upload bei Mozilla)
 set -e
 cd "$(dirname "$0")"
 npm run build
