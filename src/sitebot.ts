@@ -46,6 +46,8 @@ class SiteBot implements SiteBotInterface {
   helpUrl: string
   manualTrigger = false
   scrolledTo: string | null = null
+  // Längster Absatz des eingesetzten Artikels
+  insertedText = ''
 
   constructor(site: Site, root: HTMLElement, domain = null) {
     this.site = site
@@ -73,6 +75,19 @@ class SiteBot implements SiteBotInterface {
       return
     }
     this.search()
+  }
+
+  isAttached() {
+    return Boolean(this.shadow?.host.isConnected)
+  }
+
+  // Manche Seiten räumen den eingesetzten Text beim Wechsel nicht weg, dann
+  // stünde er unter der Überschrift des nächsten Artikels
+  leftTextBehind() {
+    return (
+      this.insertedText.length > 0 &&
+      document.body.textContent.includes(this.insertedText)
+    )
   }
 
   stop() {
@@ -375,6 +390,10 @@ class SiteBot implements SiteBotInterface {
   showArticle(content, saveArticleUrl) {
     const main = this.extractor.getMainContentArea()
     content = content.join('')
+    const parsed = new DOMParser().parseFromString(content, 'text/html')
+    this.insertedText = Array.from(parsed.querySelectorAll('p'))
+      .map((p) => p.textContent.trim())
+      .reduce((a, b) => (b.length > a.length ? b : a), '')
     if (this.site.mimic) {
       if (typeof this.site.mimic === 'function') {
         content = this.site.mimic(content, main)

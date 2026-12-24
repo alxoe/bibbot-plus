@@ -4,39 +4,22 @@ import { storageDefaults } from './const.js'
 import sites from './sites.js'
 import SiteBot from './sitebot.js'
 
-// Manche Seiten tauschen beim Klick auf einen Artikel nur den Inhalt aus.
-// Dafür gibt es kein Ereignis, das jeder Browser kennt.
-const NAVIGATION_INTERVAL = 500
-// So lange darf die Bezahlschranke danach auf sich warten lassen
+// Viele Seiten tauschen beim Klick auf einen Artikel nur den Inhalt aus, statt
+// neu zu laden. Dafür gibt es kein Ereignis, das jeder Browser kennt.
+const CHECK_INTERVAL = 500
+// So lange darf die Bezahlschranke auf sich warten lassen
 const PAYWALL_WAIT = 15 * 1000
 // Werbung hält das Laden manchmal lange auf
-const MAX_LOAD_WAIT = 5 * 1000
+const MAX_LOAD_WAIT = 15 * 1000
+// Zeit, in der die Seite den neuen Artikel aufbaut
+const SWITCH_WAIT = 1000
+
+// Schutz vor einer Endlosschleife, falls ein Neuladen nichts ändert
+const RELOAD_KEY = 'bibbot-reload'
+const RELOAD_PAUSE = 10 * 1000
 
 const domain = document.location.host
 const site = sites[domain]
-
-async function createBot() {
-  const siteBot = new SiteBot(site, document.body, domain)
-  const { manualTrigger, disabledSites } =
-    await browser.storage.sync.get(storageDefaults)
-  siteBot.manualTrigger = manualTrigger && !disabledSites.includes(domain)
-  return siteBot
-}
-
-async function startBot() {
-  const siteBot = await createBot()
-  if (siteBot.site.waitOnLoad) {
-    if (document.readyState === 'complete') {
-      siteBot.start(siteBot.site.waitOnLoad)
-    } else {
-      window.addEventListener('load', () => {
-        siteBot.start(siteBot.site.waitOnLoad)
-      })
-    }
-  } else {
-    siteBot.start()
-  }
-}
 
 const sleep = (ms: number) =>
   new Promise((resolve) => window.setTimeout(resolve, ms))
@@ -48,16 +31,44 @@ const pageLoaded = () =>
       return
     }
     window.addEventListener('load', () => resolve(), { once: true })
-    window.setTimeout(resolve, MAX_LOAD_WAIT)
+    window.setTimeout(resolve, site.maxLoadWait || MAX_LOAD_WAIT)
   })
 
-async function followNavigation() {
-  await pageLoaded()
+// Lädt dieselbe Adresse höchstens einmal kurz hintereinander neu
+const reloadOnce = () => {
+  const { pathname } = document.location
+  const [lastPath, lastTime] = (
+    window.sessionStorage.getItem(RELOAD_KEY) || ''
+  ).split('|')
+  if (
+    lastPath === pathname &&
+    Date.now() - (Number(lastTime) || 0) < RELOAD_PAUSE
+  ) {
+    return
+  }
+  window.sessionStorage.setItem(RELOAD_KEY, `${pathname}|${Date.now()}`)
+  document.location.reload()
+}
+
+async function createBot() {
+  const siteBot = new SiteBot(site, document.body, domain)
+  const { manualTrigger, disabledSites } =
+    await browser.storage.sync.get(storageDefaults)
+  siteBot.manualTrigger = manualTrigger && !disabledSites.includes(domain)
+  return siteBot
+}
+
+async function run() {
+  if (site.waitOnLoad) {
+    await pageLoaded()
+  }
+  const delay = typeof site.waitOnLoad === 'number' ? site.waitOnLoad : 0
+  await sleep(delay)
+
   for (;;) {
-    const path = document.location.pathname
-    const moved = () => document.location.pathname !== path
-    const delay = typeof site.waitOnLoad === 'number' ? site.waitOnLoad : 0
-    await sleep(delay)
+    const { pathname } = document.location
+    const { title } = document
+    const moved = () => document.location.pathname !== pathname
 
     const siteBot = await createBot()
     const deadline = Date.now() + PAYWALL_WAIT
@@ -66,23 +77,27 @@ async function followNavigation() {
       !siteBot.extractor.hasPaywall() &&
       Date.now() < deadline
     ) {
-      await sleep(NAVIGATION_INTERVAL)
+      await sleep(CHECK_INTERVAL)
     }
     if (!moved()) {
       siteBot.start()
     }
-    while (!moved()) {
-      await sleep(NAVIGATION_INTERVAL)
+    // Manche Seiten ändern nur die Adresse und zeigen weiter denselben
+    // Artikel, dann läuft die Suche einfach weiter
+    while (!moved() || (siteBot.isAttached() && document.title === title)) {
+      await sleep(CHECK_INTERVAL)
     }
-    // Ein später gefundener Artikel gehört nicht auf die neue Seite
+    // Ein später gefundener Text gehört nicht auf die neue Seite
     siteBot.stop()
+    await sleep(SWITCH_WAIT)
+    while (siteBot.leftTextBehind()) {
+      reloadOnce()
+      await sleep(CHECK_INTERVAL)
+    }
+    await sleep(Math.max(delay - SWITCH_WAIT, 0))
   }
 }
 
 if (site !== undefined) {
-  if (site.clientNavigation) {
-    followNavigation().catch(console.error)
-  } else {
-    startBot().catch(console.error)
-  }
+  run().catch(console.error)
 }

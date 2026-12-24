@@ -505,7 +505,7 @@ const CHM: PartialSite = {
   selectors: {
     query: makeQueryFunc('article p', false, 0, 10),
     date: 'time@datetime',
-    paywall: '.paywall-wrapper',
+    paywall: '.paywall-wrapper, .paywall-limio',
     main: 'article.js-main-article',
   },
   // Without a matching class the inserted paragraphs render as browser-default
@@ -664,7 +664,7 @@ const sites: Sites = {
     dateRange: [7, 2],
     source: 'genios.de',
     waitOnLoad: 1000,
-    clientNavigation: true,
+    maxLoadWait: 5000,
     sourceParams: {
       dbShortcut: 'FPLU,FAZN,FAZ,FAS,FAZE,FAQ',
       sourceNames: [
@@ -1674,31 +1674,7 @@ const sites: Sites = {
     selectors: {
       query: makeQueryFunc('.article-paragraphs .paragraph p'),
       date: '.article-header-leadText-date',
-      paywall: (root, sitebot) => {
-        const paywall = 'app-paywall'
-        if (window.bibbotObserver === undefined) {
-          window.bibbotObserver = new window.MutationObserver((mutations) => {
-            // The single page application simply swaps HTML contents instead of navigating to a new page, so we try to detect when the article content is replaced by a new one
-            const switchedArticle =
-              mutations.find(
-                (m) =>
-                  [...m.addedNodes.values()].find(
-                    (n: HTMLElement) =>
-                      n.nodeName === 'ARTICLECOMP' &&
-                      n.className === 'ng-star-inserted',
-                  ) !== undefined,
-              ) !== undefined
-            if (switchedArticle) {
-              sitebot.start()
-            }
-          })
-          window.bibbotObserver.observe(root, {
-            subtree: true,
-            childList: true,
-          })
-        }
-        return root.querySelector(paywall)
-      },
+      paywall: 'app-paywall',
       main: '.article-paragraphs paragraph:first-of-type .paragraph',
     },
     start: (root, paywall) => {
@@ -1988,8 +1964,8 @@ const sites: Sites = {
     selectors: {
       query: makeQueryFunc('.article__shorttext', false),
       headline: '.article__headline',
-      paywall: '.upscore-paywall-placeholder',
-      date: '.article__etag div',
+      paywall: '.upscore-paywall-placeholder, .default-paywall',
+      date: ['.article__etag div', '.article__content-wrapper time'],
       main: '#artikel-content',
     },
     waitOnLoad: true,
