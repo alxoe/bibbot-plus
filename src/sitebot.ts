@@ -75,6 +75,12 @@ class SiteBot implements SiteBotInterface {
     this.search()
   }
 
+  stop() {
+    this.port?.disconnect()
+    this.port = null
+    this.shadow?.host.remove()
+  }
+
   // Einstellung „Suche von Hand starten“
   offerStart() {
     this.setupUI()

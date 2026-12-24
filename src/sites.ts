@@ -664,6 +664,7 @@ const sites: Sites = {
     dateRange: [7, 2],
     source: 'genios.de',
     waitOnLoad: 1000,
+    clientNavigation: true,
     sourceParams: {
       dbShortcut: 'FPLU,FAZN,FAZ,FAS,FAZE,FAQ',
       sourceNames: [

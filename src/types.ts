@@ -99,6 +99,8 @@ export interface PartialSite {
     content: string,
   ) => void
   waitOnLoad?: boolean | number
+  // Die Seite wechselt Artikel, ohne neu zu laden
+  clientNavigation?: boolean
   paragraphStyle?: ParagraphStyle
   source: SourceIdentifier
   dateRange?: DateRange

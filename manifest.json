@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "BibBot Plus",
-  "version": "1.2",
+  "version": "1.3",
   "description": "Zeitungsartikel über die Bibliothek lesen, mit Login für alle eBibliotheken Hessen (inoffizielle Variante von BibBot)",
   "icons": {
     "48": "icons/bibbot-48.png",
