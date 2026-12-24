@@ -89,6 +89,7 @@ BibBot Plus lebt davon, dass Menschen mit verschiedenen Ausweisen und Zeitungen 
 | Was hilft | So geht es |
 | --- | --- |
 | ⭐ **Stern geben** | oben rechts auf der Projektseite auf **Star** klicken, damit andere das Projekt finden |
+| 🧪 **Zeitungen testen** | [Beim Community-Test mitmachen](docs/community-test.md) (ab Version 1.3): ein paar Klicks, ohne Artikel aus deinem Kontingent abzurufen |
 | 📚 **Bibliothek testen** | [Kurz schreiben, ob es mit deiner Bibliothek klappt](https://github.com/alxoe/bibbot-plus/issues/new?template=bibliothek.yml), auch wenn alles läuft. Bestätigt ist bisher nur Frankfurt |
 | 📰 **Zeitung vorschlagen** | [Link zu einem Bezahlartikel schicken](https://github.com/alxoe/bibbot-plus/issues/new?template=zeitung.yml). Die Zeitung muss in Genios stehen |
 | 🐞 **Problem melden** | [Fehler beschreiben](https://github.com/alxoe/bibbot-plus/issues/new?template=fehler.yml), am besten mit Link zum Artikel |
@@ -283,6 +284,7 @@ The extension has four different entry points:
 - The content script in `src/content.ts` runs on the news article page, communicates with background script
 - the background script in `src/background.ts` which opens new tabs, navigates them around and scrapes the content
 - the options page in `src/options.ts` is the options page for the extension
+- the test mode page in `testmode/` lets users try newspapers with their own library, see `docs/community-test.md`
 - the popup in `popup/` is opened when the extension icon in the toolbar is clicked
 
 These are the relevant players:

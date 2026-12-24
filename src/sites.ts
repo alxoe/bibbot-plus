@@ -1462,6 +1462,14 @@ const sites: Sites = {
   },
   'www.luzernerzeitung.ch': {
     ...CHM,
+    examples: [
+      {
+        url: 'https://www.luzernerzeitung.ch/zentralschweiz/kanton-luzern/luzerner-experte-gibt-tipps-trotz-familienstreit-und-geschenkflops-so-wird-weihnachten-wirklich-besinnlich-ld.2709797',
+        selectors: {
+          query: 'Weihnachten soll perfekt sein Oft ist die Zeit aber mit',
+        },
+      },
+    ],
     sourceParams: {
       dbShortcut: 'NLZ',
       sourceNames: ['Luzerner Zeitung', 'Schweiz am Wochenende'],
@@ -1701,7 +1709,18 @@ const sites: Sites = {
     },
     waitOnLoad: 5000,
   },
-  'kurier.at': KURIER,
+  'kurier.at': {
+    ...KURIER,
+    examples: [
+      {
+        url: 'https://kurier.at/chronik/niederoesterreich/baeckerei-koll-expansion/403215275',
+        selectors: {
+          query:
+            'Expansion während andere schließen Bäckerei aus NÖ investiert kräftig',
+        },
+      },
+    ],
+  },
   // Leitet seit 2026 auf kurier.at/freizeit um
   'freizeit.at': KURIER,
   'www.diepresse.com': {

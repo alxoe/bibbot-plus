@@ -178,6 +178,12 @@ export type SuccessMessage = {
   saveArticle?: string | null
 }
 
+// Testmodus: Treffer gefunden, Artikel nicht geöffnet
+export type FoundMessage = {
+  type: 'found'
+  title: string
+}
+
 export type FailedMessage = {
   type: 'failed'
   message: string
@@ -195,6 +201,7 @@ export type Message =
   | StatusMessage
   | SuccessMessage
   | FailedMessage
+  | FoundMessage
   | AbortMessage
 
 export type FillAction = {
@@ -295,7 +302,7 @@ export type LocalActionCode = {
   ) =>
     | void
     | boolean
-    | Promise<void | boolean>
+    | Promise<void | boolean | string>
     | ((sourceBot: SourceBot) => void)
 }
 

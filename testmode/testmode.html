@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BibBot Plus - Testmodus</title>
+    <link rel="icon" href="../icons/bibbot.svg">
+    <link rel="stylesheet" href="../assets/mvp.css">
+    <link rel="stylesheet" href="testmode.css">
+  </head>
+  <body>
+    <main>
+      <h1>BibBot Plus: Testmodus</h1>
+      <p>
+        Welche Zeitung klappt mit welcher Bibliothek? Das weiß niemand allein. Testen Sie ein paar Zeitungen und teilen Sie das Ergebnis,
+        dann können wir Fehler beheben. <a id="community" target="_blank" rel="noopener">So funktioniert der Community-Test</a>
+      </p>
+      <p class="note">
+        <strong>Ihr Kontingent wird geschont.</strong>
+        Viele Bibliotheken erlauben nur wenige Artikel im Monat. BibBot sucht hier deshalb nur und öffnet den gefundenen Artikel nicht.
+      </p>
+      <p>Ihre Bibliothek: <strong id="library"></strong> (<a href="../options/options.html" target="_blank">ändern</a>)</p>
+
+      <section id="running" hidden>
+        <p><strong id="running-title"></strong></p>
+        <p>
+          Der Artikel ist in einem neuen Tab offen. Bitte dort die Cookie-Abfrage beantworten und auf den BibBot-Kasten achten.
+          Das Ergebnis erscheint danach hier.
+        </p>
+        <button type="button" id="nostart">Es erscheint kein BibBot-Kasten</button>
+        <button type="button" id="cancel" class="plain">Test abbrechen</button>
+      </section>
+
+      <h2>1. Zeitungen testen</h2>
+      <p>Drei bis fünf Zeitungen reichen, am besten die, die Sie selbst lesen. Mit ★ markierte helfen gerade besonders.</p>
+      <form id="own">
+        <label for="own-url">Eigener Artikel, der hinter einer Bezahlschranke steht (aktuelle Artikel sind am aussagekräftigsten):</label>
+        <div class="row">
+          <input type="url" id="own-url" placeholder="https://www.zeit.de/..." required>
+          <button type="submit">Testen</button>
+        </div>
+        <p id="own-error" role="alert" hidden></p>
+      </form>
+      <label for="filter">Oder einen Beispielartikel nehmen:</label>
+      <input type="search" id="filter" placeholder="Zeitung suchen">
+      <ul id="sites"></ul>
+
+      <details>
+        <summary>Artikel im Test ganz öffnen</summary>
+        <label>
+          <input type="checkbox" id="full">
+          Den Artikel auch abrufen und in die Zeitungsseite einsetzen
+        </label>
+        <p>
+          <strong>Das verbraucht je Test einen Artikel aus Ihrem Kontingent.</strong>
+          Nur sinnvoll, wenn die Suche klappt, der Text aber nicht richtig erscheint. Höchstens 3 am Tag, heute genutzt: <span id="opened"></span>.
+        </p>
+      </details>
+
+      <h2>2. Ergebnis teilen</h2>
+      <p id="empty">Noch keine Ergebnisse.</p>
+      <div id="share" hidden>
+        <ul id="results"></ul>
+        <p>
+          Nur was in diesem Feld steht, wird weitergegeben, und erst, wenn Sie es selbst abschicken. Ausweisnummer und Passwort sind nicht dabei.
+          Sie können den Text vorher ändern.
+        </p>
+        <textarea id="report" rows="10" aria-label="Text zum Teilen"></textarea>
+        <div class="row">
+          <a id="send" class="button" target="_blank" rel="noopener">Auf GitHub teilen</a>
+          <button type="button" id="copy">Text kopieren</button>
+          <button type="button" id="clear" class="plain">Ergebnisse löschen</button>
+        </div>
+        <p>GitHub verlangt ein kostenloses Konto, und was dort steht, ist öffentlich.</p>
+      </div>
+    </main>
+    <script src="../build/testmode.js"></script>
+  </body>
+</html>

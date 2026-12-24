@@ -3,6 +3,7 @@ import * as browser from 'webextension-polyfill'
 import {
   ABORT_MESSAGE,
   FAILED_MESSAGE,
+  FOUND_MESSAGE,
   GOTOTAB_MESSAGE,
   HELP_URL,
   INIT_MESSAGE,
@@ -376,6 +377,10 @@ class SiteBot implements SiteBotInterface {
       this.fail(event)
       return
     }
+    if (event.type === FOUND_MESSAGE) {
+      this.showTestResult(event.title)
+      return
+    }
     if (event.type === SUCCESS_MESSAGE) {
       this.showArticle(event.content, event.saveArticle)
       this.hideBot()
@@ -383,6 +388,22 @@ class SiteBot implements SiteBotInterface {
     }
 
     throw new Error('Unknown message type')
+  }
+
+  // Testmodus: Der Artikel wird absichtlich nicht geöffnet
+  showTestResult(articleTitle: string) {
+    this.hideLoading()
+    this.shadow.querySelector<HTMLElement>(`#${INFO_ID}`).hidden = true
+    this.shadow.querySelector(`#${MESSAGE_ID}`).textContent = ''
+    const attention: HTMLElement = this.shadow.querySelector(`#${ATTENTION_ID}`)
+    const title = document.createElement('strong')
+    title.textContent = 'Test: Ihre Bibliothek hat einen Treffer'
+    const text = document.createElement('span')
+    text.textContent = `${articleTitle ? `„${articleTitle}“. ` : ''}BibBot hat den Artikel nicht geöffnet, um Ihr Kontingent zu schonen. Sie können diesen Tab schließen und im Testmodus weitermachen.`
+    attention.replaceChildren(title, text)
+    attention.hidden = false
+    this.showPaywall()
+    this.scrollToAttention(attention, title.textContent)
   }
 
   fail(event: FailedMessage) {

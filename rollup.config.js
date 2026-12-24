@@ -36,6 +36,14 @@ export default [
     plugins: [commonjs(), nodeResolve(), typescript()]
   },
   {
+    input: 'src/testmode_page.ts',
+    output: {
+      file: 'build/testmode.js',
+      format: 'cjs'
+    },
+    plugins: [commonjs(), nodeResolve(), typescript()]
+  },
+  {
     input: 'tests/content_test.ts',
     output: {
       file: 'test_build/content_test.js',

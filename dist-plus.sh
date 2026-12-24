@@ -9,7 +9,7 @@ for browser in chrome firefox; do
   out="dist/bibbot-plus-$browser"
   rm -rf "$out" "$out.zip"
   mkdir -p "$out"
-  cp -R LICENSE README.md assets build icons manifest.json options popup "$out/"
+  cp -R LICENSE README.md assets build icons manifest.json options popup testmode "$out/"
 done
 # Firefox kennt in Manifest V3 keinen service_worker, sondern background.scripts
 node -e '

@@ -4,6 +4,7 @@ import { Runtime } from 'webextension-polyfill'
 import {
   ABORT_MESSAGE,
   FAILED_MESSAGE,
+  FOUND_MESSAGE,
   GOTOTAB_MESSAGE,
   INIT_MESSAGE,
   STATUS_MESSAGE,
@@ -12,6 +13,8 @@ import {
 } from './const.js'
 import SourceBot from './sourcebot.js'
 import { increaseStats } from './stats.js'
+import { getTestRun, increaseOpenedToday, saveTestResult } from './testmode.js'
+import type { TestOutcome, TestRun } from './testmode.js'
 import { BibbotOptions, InitMessage, Message } from './types.js'
 
 let storageItems: BibbotOptions
@@ -35,6 +38,7 @@ class Reader {
   sourceBot?: SourceBot
   sourceId?: string
   domain?: string
+  testRun: TestRun | null = null
 
   constructor(port) {
     this.port = port
@@ -56,7 +60,7 @@ class Reader {
 
   onMessage(message: Message) {
     if (message.type === INIT_MESSAGE) {
-      this.storageUpdated.then(() => {
+      this.storageUpdated.then(async () => {
         if (storageItems.disabledSites.includes(message.domain)) {
           this.postMessage({
             type: ABORT_MESSAGE,
@@ -64,6 +68,7 @@ class Reader {
           this.cleanUp()
           return
         }
+        this.testRun = await getTestRun(this.senderTabId)
         this.retrieveArticle(message)
       })
     } else if (message.type === GOTOTAB_MESSAGE) {
@@ -97,6 +102,7 @@ class Reader {
       message.articleInfo,
       this.botCallback,
     )
+    this.sourceBot.searchOnly = this.testRun?.searchOnly || false
     this.sourceBot.run()
   }
 
@@ -107,6 +113,9 @@ class Reader {
       this.fail(event)
     } else if (event.type === SUCCESS_MESSAGE) {
       this.success(event)
+    } else if (event.type === FOUND_MESSAGE) {
+      this.saveTest('found', event.title)
+      this.postMessage(event)
     } else {
       this.cleanUp()
       throw new Error('Unknown type')
@@ -117,7 +126,17 @@ class Reader {
     this.postMessage(event)
   }
 
+  saveTest(outcome: TestOutcome, detail?: string) {
+    if (this.testRun && this.testRun.domain === this.domain) {
+      saveTestResult(this.testRun, outcome, detail).catch(console.error)
+    }
+  }
+
   success(event) {
+    if (this.testRun) {
+      this.saveTest('opened')
+      increaseOpenedToday().catch(console.error)
+    }
     if (storageItems.keepStats) {
       increaseStats(this.domain)
     }
@@ -129,6 +148,7 @@ class Reader {
   }
 
   fail(event) {
+    this.saveTest(event.searchUrl ? 'notfound' : 'failed', event.message)
     // Die Verbindung bleibt, damit der Knopf „Zum geöffneten Tab“ noch geht
     this.postMessage(event)
   }

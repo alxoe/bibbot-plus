@@ -1,0 +1,39 @@
+name: Testergebnis teilen
+description: Ergebnis aus dem Testmodus der Erweiterung
+title: "[Test]: "
+labels: ["testergebnis"]
+body:
+  - type: markdown
+    attributes:
+      value: "Danke fürs Testen! Am einfachsten geht es über den **Testmodus** der Erweiterung (BibBot-Symbol, dann Testmodus), er füllt dieses Formular aus. **Bitte keine Ausweisnummer und kein Passwort eintragen.** Alles hier ist öffentlich."
+  - type: input
+    id: bibliothek
+    attributes:
+      label: Bibliothek
+      placeholder: Frankfurt | Stadtbücherei
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version der Erweiterung
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      options: [Chrome, Firefox, Edge, Brave, Anderer]
+  - type: textarea
+    id: ergebnisse
+    attributes:
+      label: Ergebnisse
+    validations:
+      required: true
+  - type: input
+    id: kontingent
+    attributes:
+      label: Kontingent
+      description: Falls bekannt, wie viele Artikel erlaubt deine Bibliothek, und in welchem Zeitraum?
+  - type: textarea
+    id: bemerkung
+    attributes:
+      label: Bemerkung

@@ -3,6 +3,7 @@ import * as browser from 'webextension-polyfill'
 import {
   DEFAULT_PROVIDER,
   FAILED_MESSAGE,
+  FOUND_MESSAGE,
   HELP_URL,
   STATUS_MESSAGE,
   SUCCESS_MESSAGE,
@@ -13,6 +14,7 @@ import providers from './providers.js'
 import sources from './sources.js'
 import TabRunner from './tabrunner.js'
 import {
+  Action,
   ArticleInfo,
   Message,
   Provider,
@@ -65,6 +67,8 @@ class SourceBot {
   searchWidened: boolean
   searchUrl?: string
   tabOpen: boolean
+  // Testmodus: nach dem Treffer aufhören, ohne den Artikel zu öffnen
+  searchOnly = false
 
   constructor(
     sourceId,
@@ -142,6 +146,12 @@ class SourceBot {
       )
       return
     }
+    if (this.searchOnly && this.sourceId === 'www.munzinger.de') {
+      this.fail(
+        'Munzinger zeigt bei der Suche gleich den ganzen Artikel, ein Test ohne Abruf geht dort nicht.',
+      )
+      return
+    }
     const url = this.makeUrl(this.provider.start || this.source.start)
     const tab = await browser.tabs.create({
       url,
@@ -151,6 +161,7 @@ class SourceBot {
     this.tabOpen = true
     console.log('tab created', tab.id)
     this.tabRunner = new TabRunner(tab.id, this.userData, this.articleInfo)
+    this.tabRunner.searchOnly = this.searchOnly
     browser.tabs.onUpdated.addListener(this.onTabUpdated)
     browser.tabs.onRemoved.addListener(this.onTabRemoved)
     this.callback({
@@ -410,7 +421,15 @@ class SourceBot {
         if (action === null) {
           continue
         }
+        if (this.opensArticle(action)) {
+          await this.finishSearchOnly()
+          return
+        }
         result = await this.tabRunner.runAction(action)
+        if (this.searchOnly && 'selectBestMatch' in action) {
+          await this.finishSearchOnly(result)
+          return
+        }
       } catch (e) {
         const reason = e instanceof Error ? e.message : String(e)
         if (PAGE_CHANGED.test(reason)) {
@@ -469,6 +488,25 @@ class SourceBot {
     }
     if (skipWait) {
       await this.runNextSourceStep()
+    }
+  }
+
+  opensArticle(action: Action) {
+    return (
+      this.searchOnly &&
+      this.phase === PHASE.SEARCH &&
+      this.step > 0 &&
+      ('href' in action || 'click' in action)
+    )
+  }
+
+  async finishSearchOnly(title = '') {
+    this.done = true
+    this.callback({ type: FOUND_MESSAGE, title })
+    this.cleanUp()
+    const tab = await browser.tabs.get(this.tabId).catch(() => null)
+    if (tab !== null && !tab.active) {
+      browser.tabs.remove(this.tabId).catch(console.error)
     }
   }
 

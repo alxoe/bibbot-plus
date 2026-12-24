@@ -16,6 +16,7 @@ class TabRunner {
   tabId: number
   userData: object
   articleInfo?: ArticleInfo
+  searchOnly = false
 
   constructor(tabId, userData, articleInfo?: ArticleInfo) {
     this.tabId = tabId
@@ -217,6 +218,11 @@ class TabRunner {
             )
           }
 
+          const chosen = best?.candidate || candidates[0]
+          if (runner.searchOnly) {
+            return chosen.title
+          }
+
           await (chrome.scripting || browser.scripting).executeScript({
             target: {
               tabId: runner.tabId,
@@ -224,7 +230,7 @@ class TabRunner {
             func: (url: string) => {
               document.location.href = url
             },
-            args: [(best?.candidate || candidates[0]).href],
+            args: [chosen.href],
           })
           return true
         },
