@@ -1,10 +1,17 @@
 import * as browser from 'webextension-polyfill'
 
 import { storageDefaults } from './const.js'
+import {
+  getDisabledSites,
+  getReportUrl,
+  REASONS,
+  setSiteDisabled,
+  siteName,
+} from './disabled_sites.js'
 import { setupLibrarySearch } from './library_search.js'
 import providers from './providers.js'
 import sites from './sites.js'
-import { StorageItems } from './types.js'
+import { DisabledReason, StorageItems } from './types.js'
 import { checkVersion } from './version.js'
 
 type InputOptions = {
@@ -12,7 +19,6 @@ type InputOptions = {
   keepStats?: HTMLInputElement
   checkUpdates?: HTMLInputElement
   saveArticle?: HTMLInputElement
-  disableSites?: HTMLSelectElement
   manualTrigger?: HTMLInputElement
 }
 
@@ -68,7 +74,6 @@ function getInputs() {
     'keepStats',
     'checkUpdates',
     'saveArticle',
-    'disableSites',
     'manualTrigger',
   ].forEach((id) => {
     inputs[id] = <HTMLInputElement | HTMLSelectElement>(
@@ -102,20 +107,6 @@ function restore() {
     }
     showOptions()
     showLibrary()
-
-    // disableSites
-    Object.keys(sites)
-      .sort()
-      .forEach((domain) => {
-        inputs.disableSites.appendChild(
-          new Option(
-            domain,
-            domain,
-            false,
-            items.disabledSites.includes(domain),
-          ),
-        )
-      })
 
     if (items.installDate === null) {
       // first run
@@ -187,7 +178,7 @@ function restore() {
 
   Array.from(
     document.querySelectorAll(
-      'form input:not(#library-search), form select, #checkUpdates',
+      'form input:not(#library-search), #provider, #checkUpdates',
     ),
   ).forEach((el) => {
     el.addEventListener('change', () => save())
@@ -283,16 +274,12 @@ async function save(): Promise<boolean> {
   const inputs = getInputs()
   const provider = inputs.provider.value
 
-  const disabledSites = Array.from(inputs.disableSites.selectedOptions).map(
-    ({ value }) => value,
-  )
-  const values: StorageItems = {
+  const values: Partial<StorageItems> = {
     keepStats: inputs.keepStats.checked,
     checkUpdates: inputs.checkUpdates.checked,
     provider,
     providerOptions,
     saveArticle: inputs.saveArticle.value,
-    disabledSites,
     manualTrigger: inputs.manualTrigger.checked,
   }
   if (!values.keepStats) {
@@ -414,6 +401,66 @@ document.querySelector('form').addEventListener('submit', (e) => {
     }
   })
 })
+
+async function showDisabledSites() {
+  const disabled = await getDisabledSites()
+  const domains = Object.keys(disabled).sort()
+  document.getElementById('disabled-empty').hidden = domains.length > 0
+  document.getElementById('disabled-sites').replaceChildren(
+    ...domains.map((domain) => {
+      const name = document.createElement('strong')
+      name.textContent = siteName(domain)
+      const reason = document.createElement('select')
+      reason.setAttribute('aria-label', `Grund für ${siteName(domain)}`)
+      Object.entries(REASONS).forEach(([value, label]) =>
+        reason.append(
+          new Option(label, value, false, disabled[domain] === value),
+        ),
+      )
+      reason.addEventListener('change', () =>
+        setSiteDisabled(domain, reason.value as DisabledReason),
+      )
+      const enable = document.createElement('button')
+      enable.type = 'button'
+      enable.textContent = 'Wieder einschalten'
+      enable.addEventListener('click', () => setSiteDisabled(domain, null))
+      const item = document.createElement('li')
+      item.append(name, reason, enable)
+      if (disabled[domain] === 'problem') {
+        const report = document.createElement('a')
+        report.href = getReportUrl(domain)
+        report.target = '_blank'
+        report.rel = 'noopener'
+        report.textContent = 'Problem melden'
+        item.append(report)
+      }
+      return item
+    }),
+  )
+  const select = <HTMLSelectElement>document.getElementById('disable-site')
+  select.replaceChildren(
+    select.options[0],
+    ...Object.keys(sites)
+      .filter((domain) => !disabled[domain])
+      .sort((a, b) => siteName(a).localeCompare(siteName(b)))
+      .map((domain) => new Option(siteName(domain), domain)),
+  )
+  select.value = ''
+}
+
+document.getElementById('disable-site').addEventListener('change', (e) => {
+  const domain = (<HTMLSelectElement>e.target).value
+  if (domain) {
+    setSiteDisabled(domain, 'subscription')
+  }
+})
+// Auch das Popup und der Kasten im Artikel ändern die Liste
+browser.storage.onChanged.addListener((changes) => {
+  if (changes.disabledSites || changes.disabledReasons) {
+    showDisabledSites().catch(console.error)
+  }
+})
+showDisabledSites().catch(console.error)
 
 document.getElementById('provider').addEventListener('change', showOptions)
 document.addEventListener('DOMContentLoaded', restore)

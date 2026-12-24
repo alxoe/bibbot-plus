@@ -1,6 +1,6 @@
 body {
   padding: 10px;
-  min-width: 160px;
+  min-width: 230px;
 }
 
 h3 {
@@ -29,7 +29,8 @@ ul {
   transform: translate(0, 8px);
 }
 
-#update a {
+#update a,
+#site a {
   display: block;
   margin-top: 5px;
   padding: 6px 10px;
@@ -39,4 +40,22 @@ ul {
   font-weight: bold;
   text-align: center;
   text-decoration: none;
+}
+
+#site {
+  margin-top: 10px;
+}
+
+#site button {
+  display: block;
+  width: 100%;
+  margin: 5px 0 0;
+  padding: 6px 10px;
+  border: 1px solid #007a5a;
+  border-radius: 5px;
+  background: #fff;
+  color: #007a5a;
+  font-size: 0.9rem;
+  font-weight: bold;
+  cursor: pointer;
 }

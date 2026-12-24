@@ -76,6 +76,9 @@ dann auf der Zeitungsseite einen orangen Hinweis mit Knopf zum geöffneten Tab. 
 Soll BibBot nicht jeden Bezahlartikel automatisch suchen, schalte unter **Weitere Einstellungen** die Suche von Hand ein. Dann steht im Artikel
 ein Knopf, und gesucht wird erst nach einem Klick darauf.
 
+Hast du bei einer Zeitung ein Abo, oder macht BibBot dort Probleme? Klicke auf der Zeitungsseite auf das BibBot-Symbol und dann auf
+**Auf dieser Seite deaktivieren**. Alle abgeschalteten Seiten stehen unter **Weitere Einstellungen** und lassen sich dort wieder einschalten.
+
 Die Zugangsdaten liegen unverschlüsselt im Speicher des Browsers und werden nur auf der Login-Seite der Bibliothek oder der Pressedatenbank
 eingetragen. Ist die Synchronisierung des Browsers eingeschaltet, kann er sie an deine anderen Geräte übertragen. Mehr dazu: [Datenschutz](docs/datenschutz.md)
 

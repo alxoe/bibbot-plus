@@ -1,6 +1,7 @@
 import * as browser from 'webextension-polyfill'
 
 import { storageDefaults } from './const.js'
+import { getDisabledSites } from './disabled_sites.js'
 import sites from './sites.js'
 import SiteBot from './sitebot.js'
 
@@ -52,9 +53,8 @@ const reloadOnce = () => {
 
 async function createBot() {
   const siteBot = new SiteBot(site, document.body, domain)
-  const { manualTrigger, disabledSites } =
-    await browser.storage.sync.get(storageDefaults)
-  siteBot.manualTrigger = manualTrigger && !disabledSites.includes(domain)
+  const { manualTrigger } = await browser.storage.sync.get(storageDefaults)
+  siteBot.manualTrigger = manualTrigger
   return siteBot
 }
 
@@ -70,6 +70,10 @@ async function run() {
     const { title } = document
     const moved = () => document.location.pathname !== pathname
 
+    // Nach dem Einschalten lädt das Popup die Seite neu
+    if ((await getDisabledSites())[domain]) {
+      return
+    }
     const siteBot = await createBot()
     const deadline = Date.now() + PAYWALL_WAIT
     while (

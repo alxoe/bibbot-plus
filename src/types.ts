@@ -122,6 +122,8 @@ export type ProviderStorageOptions = {
   [key in ProviderField]?: string
 }
 
+export type DisabledReason = 'subscription' | 'problem'
+
 export interface BibbotOptions {
   provider: string
   keepStats: boolean
@@ -129,6 +131,7 @@ export interface BibbotOptions {
   providerOptions: ProviderStorageOptions
   saveArticle: string | null
   disabledSites: string[]
+  disabledReasons?: Record<string, DisabledReason>
   manualTrigger?: boolean
 }
 

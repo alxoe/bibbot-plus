@@ -97,3 +97,24 @@
   font-weight: bold;
   text-decoration: none;
 }
+#disabled-sites {
+  padding: 0;
+  list-style: none;
+}
+#disabled-sites li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.75rem;
+}
+#disabled-sites strong {
+  min-width: 11rem;
+}
+#disabled-sites select {
+  margin: 0;
+}
+#disabled-sites button {
+  margin: 0;
+  padding: 0.4rem 0.9rem;
+}

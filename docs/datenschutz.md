@@ -16,6 +16,6 @@ GitHub, die Bibliothek und die Datenbank sehen dabei wie bei jedem Seitenaufruf 
 
 Einstellungen und Zugangsdaten stehen **unverschlüsselt** im Speicher der Erweiterung. Dafür wird der Sync-Speicher des Browsers benutzt: Hast
 du die Synchronisierung deines Browsers eingeschaltet, kann der Browser sie an deine anderen Geräte übertragen. Die freiwillige Statistik, wie viele
-Artikel gefunden wurden, liegt ebenfalls nur dort. Beim Entfernen der Erweiterung löscht der Browser ihren Speicher auf diesem Gerät.
+Artikel gefunden wurden, und die Liste der abgeschalteten Zeitungen mit dem Grund liegen ebenfalls nur dort. Beim Entfernen der Erweiterung löscht der Browser ihren Speicher auf diesem Gerät.
 
 Fragen dazu gern in den [Discussions](https://github.com/alxoe/bibbot-plus/discussions).

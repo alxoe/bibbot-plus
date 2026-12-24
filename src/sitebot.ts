@@ -8,10 +8,10 @@ import {
   INIT_MESSAGE,
   LOG_NAME,
   PORT_NAME,
-  PROJECT_URL,
   STATUS_MESSAGE,
   SUCCESS_MESSAGE,
 } from './const.js'
+import { getReportUrl, setSiteDisabled } from './disabled_sites.js'
 import {
   ATTENTION_ID,
   BOT_ID,
@@ -230,6 +230,40 @@ class SiteBot implements SiteBotInterface {
     return link
   }
 
+  makeReportLink() {
+    const link = document.createElement('a')
+    link.href = getReportUrl(this.domain || '')
+    link.target = '_blank'
+    link.rel = 'noopener'
+    link.textContent = 'Problem auf GitHub melden'
+    return link
+  }
+
+  makeDisableLink() {
+    const link = document.createElement('a')
+    link.href = '#'
+    link.textContent = 'BibBot auf dieser Seite deaktivieren'
+    link.addEventListener('click', async (e) => {
+      e.preventDefault()
+      await setSiteDisabled(this.domain, 'problem')
+      this.showDisabled()
+    })
+    return link
+  }
+
+  showDisabled() {
+    const title = document.createElement('strong')
+    title.textContent = 'BibBot ist auf dieser Seite jetzt ausgeschaltet'
+    const text = document.createElement('span')
+    text.textContent =
+      'Bitte melden Sie das Problem, damit wir es beheben können. Wieder einschalten geht über das BibBot-Symbol im Browser.'
+    const report = this.makeReportLink()
+    report.className = 'bibbot-button'
+    this.shadow
+      .querySelector(`#${ATTENTION_ID}`)
+      .replaceChildren(title, text, report)
+  }
+
   // Der Tab öffnet sich im Hintergrund, das übersieht man leicht
   showTabInfo(library: string) {
     const info: HTMLElement = this.shadow.querySelector(`#${INFO_ID}`)
@@ -372,16 +406,11 @@ class SiteBot implements SiteBotInterface {
     } else if (event.tabOpen) {
       attention.append(this.makeButton('Zum geöffneten Tab'))
     }
-    const report = document.createElement('a')
-    report.href = `${PROJECT_URL}/issues/new?${new URLSearchParams({
-      template: 'fehler.yml',
-      zeitung: this.domain || '',
-      version: browser.runtime.getManifest().version,
-    })}`
-    report.target = '_blank'
-    report.rel = 'noopener'
-    report.textContent = 'Problem auf GitHub melden'
-    attention.append(this.makeHelpLink('Hilfe zur Anmeldung'), report)
+    attention.append(
+      this.makeHelpLink('Hilfe zur Anmeldung'),
+      this.makeReportLink(),
+      this.makeDisableLink(),
+    )
     attention.hidden = false
     this.showPaywall()
     this.scrollToAttention(attention, title.textContent)
