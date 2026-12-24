@@ -540,6 +540,37 @@ const CHM: PartialSite = {
   source: 'genios.de',
 }
 
+// Bei Bezahlartikeln entfernt die Seite den Text und lädt das Angebot in den
+// vorher leeren Container. Übrig bleiben Überschrift und Vorspann.
+const KURIER_HEADLINE = 'h1 span'
+const KURIER: Sites[string] = {
+  selectors: {
+    query: makeQueryFunc(KURIER_HEADLINE, false, 0),
+    headline: KURIER_HEADLINE,
+    teaser: ['.headerComp-intro', 'h1 + p'],
+    date: [
+      getMeta('article:published_time'),
+      '.article-main time@datetime',
+      '.headerComp-author-date',
+    ],
+    paywall: '#cfs-paywall-container:not(:empty)',
+    main: '#cfs-paywall-container',
+  },
+  insertAfterMain: true,
+  insertContent: (siteBot, main, content) => {
+    siteBot.hideBot()
+    main.className =
+      'paragraph copy grid-span-content grid-fullWidth text-paragraph'
+    main.innerHTML = content
+  },
+  source: 'genios.de',
+  sourceParams: {
+    dbShortcut: 'KUR',
+    sourceNames: ['Kurier (APA)'],
+  },
+  waitOnLoad: true,
+}
+
 const sites: Sites = {
   'www.spiegel.de': {
     testSetup: getConsentCdnSetup({
@@ -1670,58 +1701,9 @@ const sites: Sites = {
     },
     waitOnLoad: 5000,
   },
-  'kurier.at': {
-    selectors: {
-      query: makeQueryFunc('.article-paragraphs .paragraph p'),
-      date: '.article-header-leadText-date',
-      paywall: 'app-paywall',
-      main: '.article-paragraphs paragraph:first-of-type .paragraph',
-    },
-    start: (root, paywall) => {
-      const div = root.querySelector('.article-paragraphs')
-      if (div) {
-        div
-          .querySelectorAll('.article-paragraphs > .ng-star-inserted')
-          .forEach((e) => {
-            e.classList.add('visible')
-          })
-        paywall.remove()
-        // kurier.at delivers the whole article, just hidden; we don't have to query Genios for it
-        return true
-      } else {
-        paywall.style.display = 'none'
-      }
-      return false
-    },
-    source: 'genios.de',
-    sourceParams: {
-      dbShortcut: 'KUR',
-      sourceNames: ['Kurier (APA)'],
-    },
-    waitOnLoad: true,
-  },
-  'freizeit.at': {
-    examples: [
-      {
-        url: 'https://freizeit.at/zeitgeist/will-smith-als-tennisvater-koeniginnen-des-tenniscourts/401915917',
-        selectors: {
-          query:
-            '"sie Venus und Serena Williams sind moderne Amazonen athletisch ehrgeizig kämpferisch Weltklasse-Tennisspielerinnen die"',
-        },
-      },
-    ],
-    selectors: {
-      query: makeQueryFunc('.article-main .paragraph p:nth-of-type(2)'),
-      date: '.headerComp-author-date',
-      paywall: '#cfs-paywall-container',
-      main: '.article-main .paragraph',
-    },
-    source: 'genios.de',
-    sourceParams: {
-      dbShortcut: 'KUR',
-      sourceNames: ['Kurier (APA)'],
-    },
-  },
+  'kurier.at': KURIER,
+  // Leitet seit 2026 auf kurier.at/freizeit um
+  'freizeit.at': KURIER,
   'www.diepresse.com': {
     examples: [
       {

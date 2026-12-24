@@ -24,7 +24,11 @@ type GeniosSourceParams = {
 export type SiteSourceParams = DefaultSourceParams & GeniosSourceParams
 
 // eslint-disable-next-line no-use-before-define
-export type StringSelector = string | string[] | ((root: HTMLElement) => string)
+export type StringSelector =
+  | string
+  // eslint-disable-next-line no-use-before-define
+  | StringSelector[]
+  | ((root: HTMLElement) => string)
 // eslint-disable-next-line no-use-before-define
 export type ElementSelector =
   | string

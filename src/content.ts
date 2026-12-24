@@ -8,8 +8,6 @@ import SiteBot from './sitebot.js'
 // Viele Seiten tauschen beim Klick auf einen Artikel nur den Inhalt aus, statt
 // neu zu laden. Dafür gibt es kein Ereignis, das jeder Browser kennt.
 const CHECK_INTERVAL = 500
-// So lange darf die Bezahlschranke auf sich warten lassen
-const PAYWALL_WAIT = 15 * 1000
 // Werbung hält das Laden manchmal lange auf
 const MAX_LOAD_WAIT = 15 * 1000
 // Zeit, in der die Seite den neuen Artikel aufbaut
@@ -75,12 +73,8 @@ async function run() {
       return
     }
     const siteBot = await createBot()
-    const deadline = Date.now() + PAYWALL_WAIT
-    while (
-      !moved() &&
-      !siteBot.extractor.hasPaywall() &&
-      Date.now() < deadline
-    ) {
+    // Oft erscheint die Bezahlschranke erst nach der Auswahl der Cookies
+    while (!moved() && !siteBot.extractor.hasPaywall()) {
       await sleep(CHECK_INTERVAL)
     }
     if (!moved()) {
