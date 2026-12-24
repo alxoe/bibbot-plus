@@ -24,7 +24,7 @@ This variant adds the shared login of the 139 libraries in Hesse, Germany, that 
 | Browser | Paket |
 | --- | --- |
 | Chrome, Edge, Brave, Vivaldi | [bibbot-plus-chrome.zip](https://github.com/alxoe/bibbot-plus/releases/latest/download/bibbot-plus-chrome.zip) |
-| Firefox ab Version 128 | [bibbot-plus-firefox.zip](https://github.com/alxoe/bibbot-plus/releases/latest/download/bibbot-plus-firefox.zip) |
+| Firefox ab Version 128 | [bibbot-plus-firefox.zip](https://github.com/alxoe/bibbot-plus/releases/latest/download/bibbot-plus-firefox.zip), [Anleitung beachten](docs/firefox.md) |
 
 Alle Versionen stehen unter [Releases](https://github.com/alxoe/bibbot-plus/releases).
 Ist das originale BibBot installiert, dieses vorher deaktivieren, sonst arbeiten beide gleichzeitig.
@@ -37,14 +37,14 @@ Ist das originale BibBot installiert, dieses vorher deaktivieren, sonst arbeiten
 
 ### Installation in Firefox
 
-Firefox installiert dauerhaft nur Erweiterungen, die Mozilla signiert hat. Dieses Paket ist nicht signiert, deshalb gilt:
+**[Schritt für Schritt mit Bildern](docs/firefox.md)**
 
-- **Normales Firefox:** `about:debugging#/runtime/this-firefox` öffnen, **Temporäres Add-on laden** anklicken und die ZIP auswählen.
-  Die Erweiterung läuft bis zum nächsten Neustart von Firefox.
-- **Firefox Developer Edition, Nightly oder ESR:** in `about:config` den Wert `xpinstall.signatures.required` auf `false` setzen, dann unter
-  `about:addons` über das Zahnrad **Add-on aus Datei installieren** wählen. So bleibt sie dauerhaft installiert.
+Kommt die Meldung „nicht verifiziert“ (*has not been verified*)? Das Paket ist noch nicht von Mozilla signiert, deshalb geht es nur so:
 
-Das Firefox-Paket besteht Mozillas Prüfwerkzeug `web-ext lint` ohne Fehler, wurde aber noch nicht in einem laufenden Firefox ausprobiert.
+- **Normales Firefox:** über `about:debugging#/runtime/this-firefox` und **Temporäres Add-on laden…**, hält bis zum nächsten Neustart.
+- **Firefox ESR, Developer Edition oder Nightly:** dauerhaft, nach einer Änderung in `about:config`.
+
+Ein vollständiger Durchlauf in Firefox steht noch aus, Rückmeldungen dazu helfen besonders.
 
 ### Updates
 
