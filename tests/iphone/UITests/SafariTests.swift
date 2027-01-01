@@ -47,8 +47,16 @@ final class SafariTests: XCTestCase {
     let address = safari.textFields["TabBarItemTitle"].firstMatch
     guard address.waitForExistence(timeout: 90) else { return false }
     if safari.otherElements["PageFormatMenu"].exists { safari.otherElements["PopoverDismissRegion"].firstMatch.tap() }
-    address.tap()
-    sleep(2)
+    if (address.value as? String ?? "").contains("faz.net") {
+      safari.buttons["ReloadButton"].firstMatch.tap()
+      sleep(5)
+      return true
+    }
+    for _ in 0..<5 where !safari.keyboards.firstMatch.exists {
+      address.tap()
+      _ = safari.keyboards.firstMatch.waitForExistence(timeout: 15)
+    }
+    guard safari.keyboards.firstMatch.exists else { return false }
     safari.typeText("https://www.faz.net/fluss\n")
     sleep(5)
     return true
