@@ -12,6 +12,7 @@ import {
   STATUS_MESSAGE,
   SUCCESS_MESSAGE,
 } from './const.js'
+import { isSameTitle } from './article_source.js'
 import { getReportUrl, setSiteDisabled } from './disabled_sites.js'
 import {
   ATTENTION_ID,
@@ -22,12 +23,15 @@ import {
   LOADER_ID,
   MESSAGE_ID,
   NOT_FOUND_HTML,
+  SOURCE_CSS,
+  SOURCE_ICON,
   STYLES,
 } from './ui.js'
 
 import Extractor from './extractor.js'
 import { addSharingButton } from './services.js'
 import {
+  ArticleSource,
   FailedMessage,
   GoToTabMessage,
   InitMessage,
@@ -47,8 +51,10 @@ class SiteBot implements SiteBotInterface {
   helpUrl: string
   manualTrigger = false
   scrolledTo: string | null = null
+  sourceHost: HTMLElement | null = null
   // Längster Absatz des eingesetzten Artikels
   insertedText = ''
+  firstParagraph = ''
 
   constructor(site: Site, root: HTMLElement, domain = null) {
     this.site = site
@@ -95,6 +101,7 @@ class SiteBot implements SiteBotInterface {
     this.port?.disconnect()
     this.port = null
     this.shadow?.host.remove()
+    this.sourceHost?.remove()
   }
 
   // Einstellung „Suche von Hand starten“
@@ -400,6 +407,9 @@ class SiteBot implements SiteBotInterface {
     if (event.type === SUCCESS_MESSAGE) {
       this.showArticle(event.content, event.saveArticle)
       this.hideBot()
+      if (event.articleSource) {
+        this.showArticleSource(event.articleSource)
+      }
       return
     }
 
@@ -453,13 +463,83 @@ class SiteBot implements SiteBotInterface {
     this.scrollToAttention(attention, title.textContent)
   }
 
+  // Kleine Quellenangabe über dem eingesetzten Text
+  showArticleSource(source: ArticleSource) {
+    const host = document.createElement('div')
+    host.classList.add('bibbot-source-host')
+    const shadow = host.attachShadow({ mode: 'open' })
+    const style = document.createElement('style')
+    style.textContent = SOURCE_CSS
+    const box = document.createElement('aside')
+    box.setAttribute('aria-label', 'Quellenangabe von BibBot')
+    const icon = document.createElement('span')
+    icon.className = 'icon'
+    icon.innerHTML = SOURCE_ICON
+
+    const link = document.createElement('a')
+    link.href = source.url
+    link.target = '_blank'
+    link.rel = 'noopener'
+    link.textContent = 'Artikel in der Bibliothek öffnen'
+    const text = document.createElement('div')
+    text.className = 'text'
+    const headings = [
+      this.site.selectors.headline
+        ? this.runSelectorQuery(this.site.selectors.headline)
+        : '',
+      ...Array.from(this.root.querySelectorAll('h1')).map(
+        (h1) => h1.textContent,
+      ),
+    ]
+    const found = `Gefunden über ${source.library}`
+    if (!source.title || isSameTitle(source.title, headings)) {
+      text.append(`${found} · `, link)
+    } else {
+      const library = document.createElement('div')
+      library.textContent = found
+      const title = document.createElement('div')
+      const name = document.createElement('strong')
+      name.textContent = `„${source.title}“`
+      title.append('Dort heißt der Artikel: ', name)
+      text.append(library, title, link)
+    }
+
+    const close = document.createElement('button')
+    close.type = 'button'
+    close.setAttribute('aria-label', 'Quellenangabe ausblenden')
+    close.textContent = '×'
+    close.addEventListener('click', () => host.remove())
+
+    box.append(icon, text, close)
+    shadow.append(style, box)
+    this.sourceHost = host
+
+    // Jede Zeitung setzt den Text an anderer Stelle ein, deshalb wird der
+    // erste Absatz auf der Seite gesucht
+    const first = Array.from(this.root.querySelectorAll('p')).find(
+      (p) =>
+        this.firstParagraph !== '' &&
+        p.textContent.trim() === this.firstParagraph,
+    )
+    if (first) {
+      first.before(host)
+    } else {
+      this.extractor.getMainContentArea().prepend(host)
+    }
+  }
+
   showArticle(content, saveArticleUrl) {
     const main = this.extractor.getMainContentArea()
     content = content.join('')
     const parsed = new DOMParser().parseFromString(content, 'text/html')
-    this.insertedText = Array.from(parsed.querySelectorAll('p'))
+    const paragraphs = Array.from(parsed.querySelectorAll('p'))
       .map((p) => p.textContent.trim())
-      .reduce((a, b) => (b.length > a.length ? b : a), '')
+      .filter((text) => text.length > 0)
+    this.firstParagraph = paragraphs[0] || ''
+    this.insertedText = paragraphs.reduce(
+      (a, b) => (b.length > a.length ? b : a),
+      '',
+    )
     if (this.site.mimic) {
       if (typeof this.site.mimic === 'function') {
         content = this.site.mimic(content, main)

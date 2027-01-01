@@ -1,5 +1,6 @@
 import * as browser from 'webextension-polyfill'
 
+import { makeArticleSource } from './article_source.js'
 import {
   DEFAULT_PROVIDER,
   FAILED_MESSAGE,
@@ -544,6 +545,10 @@ class SourceBot {
       this.callback({
         type: SUCCESS_MESSAGE,
         content: result,
+        articleSource: makeArticleSource(
+          this.provider.name,
+          this.tabRunner.openedResult,
+        ),
       })
 
       browser.tabs.remove(this.tabId)

@@ -17,6 +17,8 @@ class TabRunner {
   userData: object
   articleInfo?: ArticleInfo
   searchOnly = false
+  // Der zuletzt geöffnete Treffer
+  openedResult: GeniosResultCandidate | null = null
 
   constructor(tabId, userData, articleInfo?: ArticleInfo) {
     this.tabId = tabId
@@ -222,6 +224,7 @@ class TabRunner {
           if (runner.searchOnly) {
             return chosen.title
           }
+          runner.openedResult = chosen
 
           await (chrome.scripting || browser.scripting).executeScript({
             target: {

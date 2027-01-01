@@ -172,9 +172,17 @@ export type StatusMessage = {
   helpUrl?: string
 }
 
+// Treffer in der Datenbank, aus dem der eingesetzte Text stammt
+export type ArticleSource = {
+  library: string
+  title: string
+  url: string
+}
+
 export type SuccessMessage = {
   type: 'success'
   content: string
+  articleSource?: ArticleSource | null
   saveArticle?: string | null
 }
 
