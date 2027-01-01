@@ -11,6 +11,7 @@ import { getFailOnMissingActionCode } from './actiontarget.js'
 import converters from './converters.js'
 import { requiresGeniosMatch, selectBestGeniosMatch } from './genios_match.js'
 import { NotFoundError } from './notfound.js'
+import { resultOf } from './safari.js'
 
 class TabRunner {
   tabId: number
@@ -55,7 +56,7 @@ class TabRunner {
         func: actionCode.func,
         args: actionCode.args,
       })
-      result = result[0].result
+      result = resultOf(result, Boolean(actionCode.needsResult))
     }
     if (actionCode.resultFunc) {
       return actionCode.resultFunc(result)
@@ -194,8 +195,7 @@ class TabRunner {
             ],
           })
 
-          const candidates: GeniosResultCandidate[] =
-            execResult[0]?.result || []
+          const candidates = resultOf<GeniosResultCandidate[]>(execResult) || []
           if (candidates.length === 0) {
             throw new NotFoundError(cfg.failure || 'Artikel nicht gefunden')
           }
@@ -242,6 +242,7 @@ class TabRunner {
       return {
         func: (selector) => document.querySelector(selector) === null,
         args: [action.captcha],
+        needsResult: true,
         resultFunc: (result) => {
           if (result === true) {
             return result
@@ -259,6 +260,7 @@ class TabRunner {
             (el) => el.outerHTML,
           ),
         args: [action.extract],
+        needsResult: true,
         resultFunc: (result) => {
           if (result.length > 0 && action.convert) {
             result = converters[action.convert](result)

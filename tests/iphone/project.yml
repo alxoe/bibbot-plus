@@ -1,0 +1,27 @@
+# Für XcodeGen: steuert Safari im Simulator, enthält nicht die Erweiterung
+name: BibBotUITests
+options:
+  bundleIdPrefix: io.github.alxoe.bibbottest
+  deploymentTarget:
+    iOS: '18.0'
+targets:
+  Host:
+    type: application
+    platform: iOS
+    sources: [Host]
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+  UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Host
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+schemes:
+  UITests:
+    build:
+      targets: { Host: all, UITests: all }
+    test:
+      targets: [UITests]

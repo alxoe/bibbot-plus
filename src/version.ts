@@ -1,5 +1,7 @@
 import * as browser from 'webextension-polyfill'
 
+import { isSafari } from './safari.js'
+
 // Neue Versionen erscheinen als Release auf GitHub. Selbst geladene
 // Erweiterungen aktualisieren sich nicht, deshalb fragt BibBot höchstens
 // einmal am Tag bei GitHub nach. Dabei werden keine Nutzerdaten übertragen.
@@ -8,8 +10,10 @@ const RELEASE_API =
 const CHECK_INTERVAL = 24 * 60 * 60 * 1000
 const RETRY_INTERVAL = 60 * 60 * 1000
 const ALARM_NAME = 'checkVersion'
-// Firefox holt neue Versionen der signierten Erweiterung selbst (update_url)
-const UPDATES_ITSELF = typeof browser.runtime.getBrowserInfo === 'function'
+// Firefox holt neue Versionen der signierten Erweiterung selbst (update_url),
+// in Safari kommen sie mit der App
+const UPDATES_ITSELF =
+  typeof browser.runtime.getBrowserInfo === 'function' || isSafari()
 
 export type VersionState = {
   current: string

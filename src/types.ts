@@ -158,6 +158,10 @@ export type AbortMessage = {
   type: 'abort'
 }
 
+export type KeepAliveMessage = {
+  type: 'keepalive'
+}
+
 export type GoToTabMessage = {
   type: 'gototab'
 }
@@ -211,6 +215,7 @@ export type Message =
   | FailedMessage
   | FoundMessage
   | AbortMessage
+  | KeepAliveMessage
 
 export type FillAction = {
   fill: {
@@ -314,7 +319,7 @@ export type LocalActionCode = {
     | ((sourceBot: SourceBot) => void)
 }
 
-export type ActionCode =
+export type ActionCode = (
   | ClickActionCode
   | FillActionCode
   | LocalActionCode
@@ -336,6 +341,10 @@ export type ActionCode =
       args?: string[]
       resultFunc?: (result: string[]) => string[]
     }
+) & {
+  // Ohne Ergebnis lässt sich der Schritt nicht auswerten, siehe safari.ts
+  needsResult?: boolean
+}
 
 export type Source = {
   loggedIn: string

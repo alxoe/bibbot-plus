@@ -1,0 +1,41 @@
+name: iPhone-Simulator
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - dist-safari.sh
+      - src/safari.ts
+      - tests/iphone/**
+      - .github/workflows/iphone.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Testpaket mit erfundenem Konto bauen
+        run: |
+          perl -0pi -e "s/providerOptions: \{\}/providerOptions: {'login.ebibliotheken-hessen.de.options.city': 'Frankfurt | Stadtbücherei', 'login.ebibliotheken-hessen.de.options.username': '700018', 'login.ebibliotheken-hessen.de.options.password': 'geheim'}/" src/const.ts
+          sh dist-safari.sh
+      - name: App mit Apples Werkzeug erzeugen und bauen
+        run: bash tests/iphone/build.sh
+      - name: Simulator vorbereiten
+        run: bash tests/iphone/prepare.sh
+      - name: Einschalten und Artikel lesen
+        run: bash tests/iphone/run.sh
