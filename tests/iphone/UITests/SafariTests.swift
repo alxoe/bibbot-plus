@@ -14,6 +14,7 @@ final class SafariTests: XCTestCase {
     // Ein Abbild auf einmal, einzeln abgefragt ändern sich die Elemente dabei
     let labels = app.debugDescription.components(separatedBy: "\n").compactMap { line -> String? in
       guard let range = line.range(of: "(label|identifier|value): .*", options: .regularExpression) else { return nil }
+      if line.contains("Focused") || line.contains("scroll bar") || line.contains("SafariWindow") { return nil }
       let kind = line.trimmingCharacters(in: CharacterSet(charactersIn: " →")).components(separatedBy: ",")[0]
       return "\(kind) \(line[range])"
     }
@@ -54,19 +55,27 @@ final class SafariTests: XCTestCase {
     sleep(2)
     dump(safari, "Seitenmenü")
     guard tap("Manage Extensions", in: safari) else { return XCTFail("Seitenmenü") }
-    dump(safari, "Erweiterungen")
-    tap("BibBot", in: safari)
+    let toggle = safari.switches["BibBot Plus"].firstMatch
+    XCTAssertTrue(toggle.waitForExistence(timeout: 10))
+    // Die Beschriftung gehört zum Schalter, schalten lässt er sich nur rechts
+    for x in [0.9, 0.5] where toggle.value as? String != "1" {
+      toggle.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.5)).tap()
+      sleep(2)
+    }
+    note("Schalter: \(toggle.value ?? "")")
     dump(safari, "Nach dem Einschalten")
-    if safari.buttons["Done"].exists { safari.buttons["Done"].tap() } else { tap("Close", in: safari, timeout: 2) }
-    sleep(1)
-    if !safari.buttons["PageFormatMenuButton"].isHittable { safari.swipeDown(velocity: .fast) }
+    safari.buttons["Done"].firstMatch.tap()
+    sleep(2)
+    XCTAssertTrue(openPaper())
+    sleep(3)
+    dump(safari, "Zeitung mit BibBot")
     safari.buttons["PageFormatMenuButton"].tap()
-    sleep(1)
-    tap("BibBot", in: safari)
-    dump(safari, "Erweiterung geöffnet")
-    tap("Always Allow", in: safari)
-    dump(safari, "Nach der Erlaubnis")
-    tap("Every Website", in: safari)
+    sleep(2)
+    dump(safari, "Seitenmenü mit BibBot")
+    for step in ["BibBot", "Always Allow", "Every Website"] {
+      if !tap(step, in: safari) { break }
+      dump(safari, "Nach \(step)")
+    }
   }
 
   func test2Artikel() {
