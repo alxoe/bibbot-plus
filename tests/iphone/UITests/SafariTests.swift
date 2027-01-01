@@ -10,11 +10,11 @@ final class SafariTests: XCTestCase {
   func note(_ text: String) { print("PROBE \(text)") }
 
   // Nur Beschriftungen, damit die Ausgabe lesbar bleibt
-  func dump(_ app: XCUIApplication, _ title: String) {
+  func dump(_ app: XCUIApplication, _ title: String, page: Bool = false) {
     // Ein Abbild auf einmal, einzeln abgefragt ändern sich die Elemente dabei
     let labels = app.debugDescription.components(separatedBy: "\n").compactMap { line -> String? in
       guard let range = line.range(of: "(label|identifier|value): .*", options: .regularExpression) else { return nil }
-      if line.contains("Focused") || line.contains("scroll bar") || line.contains("SafariWindow") { return nil }
+      if (!page && line.contains("Focused")) || line.contains("scroll bar") || line.contains("SafariWindow") { return nil }
       let kind = line.trimmingCharacters(in: CharacterSet(charactersIn: " →")).components(separatedBy: ",")[0]
       return "\(kind) \(line[range])"
     }
@@ -41,15 +41,16 @@ final class SafariTests: XCTestCase {
     return true
   }
 
-  // prepare.sh hat die Zeitung schon geöffnet, hier wird sie nur neu geladen
+  // Über die Adresszeile, das Öffnen von außen bricht im Simulator oft ab
   func openPaper() -> Bool {
     safari.activate()
-    let reload = safari.buttons["ReloadButton"].firstMatch
-    guard reload.waitForExistence(timeout: 90) else { return false }
     let address = safari.textFields["TabBarItemTitle"].firstMatch
-    guard (address.value as? String ?? "").contains("faz.net") else { return false }
-    reload.tap()
-    sleep(4)
+    guard address.waitForExistence(timeout: 90) else { return false }
+    if safari.otherElements["PageFormatMenu"].exists { safari.otherElements["PopoverDismissRegion"].firstMatch.tap() }
+    address.tap()
+    sleep(2)
+    safari.typeText("https://www.faz.net/fluss\n")
+    sleep(5)
     return true
   }
 
@@ -63,24 +64,34 @@ final class SafariTests: XCTestCase {
     guard tap("Manage Extensions", in: safari) else { return XCTFail("Seitenmenü") }
     let toggle = safari.switches["BibBot Plus"].firstMatch
     XCTAssertTrue(toggle.waitForExistence(timeout: 10))
-    // Die Beschriftung gehört zum Schalter, schalten lässt er sich nur rechts
-    for x in [0.9, 0.5] where toggle.value as? String != "1" {
-      toggle.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.5)).tap()
-      sleep(2)
+    // Die Beschriftung gehört zum Schalter, schalten lässt er sich nur rechts.
+    // Danach öffnet BibBot seine Einstellungen in einem neuen Tab.
+    toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+    sleep(5)
+    let done = safari.buttons["Done"].firstMatch
+    if done.exists { done.tap() }
+    sleep(2)
+    if safari.otherElements["PageFormatMenu"].exists { safari.otherElements["PopoverDismissRegion"].firstMatch.tap() }
+    dump(safari, "Einstellungen von BibBot", page: true)
+    // Speichern fragt nach dem Zugriff auf Bibliothek und Genios
+    if tap("Speichern", in: safari) {
+      dump(safari, "Nach dem Speichern")
+      allow()
     }
-    note("Schalter: \(toggle.value ?? "")")
-    dump(safari, "Nach dem Einschalten")
-    safari.buttons["Done"].firstMatch.tap()
-    sleep(2)
     XCTAssertTrue(openPaper())
-    sleep(3)
-    dump(safari, "Zeitung mit BibBot")
-    safari.buttons["PageFormatMenuButton"].tap()
+    dump(safari, "Zeitung mit BibBot", page: true)
+    safari.buttons["PageFormatMenuButton"].firstMatch.tap()
     sleep(2)
-    dump(safari, "Seitenmenü mit BibBot")
-    for step in ["BibBot", "Always Allow", "Every Website"] {
-      if !tap(step, in: safari) { break }
-      dump(safari, "Nach \(step)")
+    if tap("BibBot", in: safari) {
+      dump(safari, "Nach BibBot im Seitenmenü")
+      allow()
+    }
+  }
+
+  // Safari fragt erst nach der Dauer, dann nach dem Umfang
+  func allow() {
+    for text in ["Always Allow", "Every Website"] where tap(text, in: safari, timeout: 5) {
+      dump(safari, "Nach \(text)")
     }
   }
 
