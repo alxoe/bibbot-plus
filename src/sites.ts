@@ -1061,7 +1061,9 @@ const sites: Sites = {
 
   'www.nordkurier.de': {
     selectors: {
-      query: 'article h1',
+      // Satzzeichen in der Überschrift stören die Suche in Genios
+      query: (root) =>
+        cleanHeadlineQuery(root.querySelector('article h1')?.textContent),
       main: '.article-content',
       paywall: '.nk-plus-subscription-options-breaker',
     },
