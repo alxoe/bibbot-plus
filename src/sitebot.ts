@@ -285,7 +285,7 @@ class SiteBot implements SiteBotInterface {
     title.textContent = 'BibBot ist auf dieser Seite jetzt ausgeschaltet'
     const text = document.createElement('span')
     text.textContent =
-      'Bitte melden Sie das Problem, damit wir es beheben können. Wieder einschalten geht über das BibBot-Symbol im Browser.'
+      'Bitte melde das Problem, damit wir es beheben können. Wieder einschalten geht über das BibBot-Symbol im Browser.'
     const report = this.makeReportLink()
     report.className = 'bibbot-button'
     this.shadow
@@ -434,9 +434,9 @@ class SiteBot implements SiteBotInterface {
     this.shadow.querySelector(`#${MESSAGE_ID}`).textContent = ''
     const attention: HTMLElement = this.shadow.querySelector(`#${ATTENTION_ID}`)
     const title = document.createElement('strong')
-    title.textContent = 'Test: Ihre Bibliothek hat einen Treffer'
+    title.textContent = 'Test: Deine Bibliothek hat einen Treffer'
     const text = document.createElement('span')
-    text.textContent = `${articleTitle ? `„${articleTitle}“. ` : ''}BibBot hat den Artikel nicht geöffnet, um Ihr Kontingent zu schonen. Sie können diesen Tab schließen und im Testmodus weitermachen.`
+    text.textContent = `${articleTitle ? `„${articleTitle}“. ` : ''}BibBot hat den Artikel nicht geöffnet, um dein Kontingent zu schonen. Du kannst diesen Tab schließen und im Testmodus weitermachen.`
     attention.replaceChildren(title, text)
     attention.hidden = false
     this.showPaywall()

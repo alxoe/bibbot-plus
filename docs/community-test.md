@@ -6,7 +6,7 @@ braucht es einen Ausweis der jeweiligen Bibliothek. Deshalb gibt es ab **Version
 ## In fünf Minuten mitmachen
 
 1. BibBot Plus [installieren](../README.md#download) und die eigene Bibliothek einrichten.
-2. Auf das BibBot-Symbol im Browser klicken, dann auf **Testmodus starten**.
+2. Auf das BibBot-Symbol im Browser klicken, dann auf **Hilf testen**.
 3. Drei bis fünf Zeitungen testen, am besten die, die du selbst liest. Du kannst einen Beispielartikel nehmen oder den Link zu einem eigenen
    Bezahlartikel einfügen. Aktuelle Artikel sind am aussagekräftigsten.
 4. Im neuen Tab die Cookie-Abfrage beantworten und kurz warten. Beim ersten Mal kann die Bibliothek eine

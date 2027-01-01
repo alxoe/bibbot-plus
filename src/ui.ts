@@ -160,9 +160,9 @@ export const STYLES = `
 `
 
 export const NOT_FOUND_HTML = `<ul>
-<li>In der gedruckten Ausgabe heißt der Artikel oft anders. Suchen Sie mit einem Stichwort oder dem Namen des Autors.</li>
+<li>In der gedruckten Ausgabe heißt der Artikel oft anders. Suche mit einem Stichwort oder dem Namen des Autors.</li>
 <li>Gedruckte Artikel erscheinen in der Datenbank manchmal erst später.</li>
-<li>Manche Artikel gibt es nur online, oder Ihre Bibliothek hat die Zeitung nicht.</li>
+<li>Manche Artikel gibt es nur online, oder deine Bibliothek hat die Zeitung nicht.</li>
 </ul>`
 
 // Quellenangabe über dem eingesetzten Text. Feste Farben und Größen, weil sie
