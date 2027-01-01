@@ -39,3 +39,9 @@ jobs:
         run: bash tests/iphone/prepare.sh
       - name: Einschalten und Artikel lesen
         run: bash tests/iphone/run.sh
+      - if: always()
+        run: bash tests/iphone/show.sh 1
+      - if: always()
+        run: bash tests/iphone/show.sh 10
+      - if: always()
+        run: bash tests/iphone/show.sh 19

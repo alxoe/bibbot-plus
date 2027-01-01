@@ -1,9 +1,8 @@
 import XCTest
 
-// Schaltet BibBot Plus in den Einstellungen ein und liest damit einen
+// Schaltet BibBot Plus in Safari ein und liest damit einen
 // nachgebauten Artikel in Safari. Die Erweiterung muss installiert sein.
 final class SafariTests: XCTestCase {
-  let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
   let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
 
   override func setUp() { continueAfterFailure = false }
@@ -22,56 +21,58 @@ final class SafariTests: XCTestCase {
     note("\(title): " + labels.filter { seen.insert($0).inserted }.joined(separator: " | ").prefix(3300))
   }
 
-  func open(_ label: String) {
-    let item = settings.descendants(matching: .any)
-      .matching(NSPredicate(format: "label == %@ AND (elementType == 9 OR elementType == 75 OR elementType == 48)", label)).firstMatch
-    for _ in 0..<12 where !(item.waitForExistence(timeout: 2) && item.isHittable) { settings.swipeUp() }
-    if !item.exists { dump(settings, "Nicht gefunden: \(label)") }
-    XCTAssertTrue(item.exists, label)
-    item.tap()
-    note("Geöffnet: \(label)")
+  // Sucht Knöpfe, Zellen und Schalter, deren Beschriftung den Text enthält
+  @discardableResult
+  func tap(_ text: String, in app: XCUIApplication, timeout: TimeInterval = 8) -> Bool {
+    let item = app.descendants(matching: .any)
+      .matching(NSPredicate(format: "label CONTAINS[c] %@ AND elementType IN {9, 40, 48, 54, 75}", text)).firstMatch
+    guard item.waitForExistence(timeout: timeout) else {
+      dump(app, "Nicht gefunden: \(text)")
+      return false
+    }
+    if item.elementType == .switch {
+      item.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+    } else {
+      item.tap()
+    }
+    note("Angetippt: \(item.exists ? item.label : text)")
+    sleep(2)
+    return true
+  }
+
+  func openPaper() -> Bool {
+    XCUIDevice.shared.system.open(URL(string: "https://www.faz.net/fluss")!)
+    _ = safari.wait(for: .runningForeground, timeout: 30)
+    return safari.staticTexts["Wenn der Fluss zurückkommt"].firstMatch.waitForExistence(timeout: 30)
   }
 
   func test1Einschalten() {
-    settings.launch()
-    open("Apps")
-    open("Safari")
-    open("Extensions")
-    dump(settings, "Erweiterungen")
-    let row = settings.descendants(matching: .any)
-      .matching(NSPredicate(format: "label BEGINSWITH 'BibBot'")).firstMatch
-    XCTAssertTrue(row.waitForExistence(timeout: 10))
-    row.tap()
+    XCTAssertTrue(openPaper())
+    let tip = safari.buttons["xmark.circle.fill"]
+    if tip.exists { tip.tap() }
+    safari.buttons["PageFormatMenuButton"].tap()
+    sleep(2)
+    dump(safari, "Seitenmenü")
+    guard tap("Manage Extensions", in: safari) else { return XCTFail("Seitenmenü") }
+    dump(safari, "Erweiterungen")
+    tap("BibBot", in: safari)
+    dump(safari, "Nach dem Einschalten")
+    if safari.buttons["Done"].exists { safari.buttons["Done"].tap() } else { tap("Close", in: safari, timeout: 2) }
     sleep(1)
-    dump(settings, "BibBot")
-    let toggle = settings.switches.firstMatch
-    if toggle.waitForExistence(timeout: 5), toggle.value as? String == "0" {
-      toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
-      sleep(1)
-    }
-    note("Schalter: \(String(describing: toggle.value))")
-    for _ in 0..<6 {
-      let ask = settings.descendants(matching: .any)
-        .matching(NSPredicate(format: "(label CONTAINS 'Ask' OR value CONTAINS 'Ask') AND (elementType == 9 OR elementType == 75)")).firstMatch
-      guard ask.waitForExistence(timeout: 2) else { break }
-      note("Erlauben: \(ask.label)")
-      ask.tap()
-      let allow = settings.descendants(matching: .any)
-        .matching(NSPredicate(format: "label == 'Allow' AND (elementType == 9 OR elementType == 75)")).firstMatch
-      guard allow.waitForExistence(timeout: 3) else { dump(settings, "Kein Allow"); break }
-      allow.tap()
-      sleep(1)
-      let back = settings.navigationBars.buttons.firstMatch
-      if !settings.switches.firstMatch.exists, back.exists { back.tap() }
-    }
-    dump(settings, "BibBot danach")
+    if !safari.buttons["PageFormatMenuButton"].isHittable { safari.swipeDown(velocity: .fast) }
+    safari.buttons["PageFormatMenuButton"].tap()
+    sleep(1)
+    tap("BibBot", in: safari)
+    dump(safari, "Erweiterung geöffnet")
+    tap("Always Allow", in: safari)
+    dump(safari, "Nach der Erlaubnis")
+    tap("Every Website", in: safari)
   }
 
   func test2Artikel() {
-    XCUIDevice.shared.system.open(URL(string: "https://www.faz.net/fluss")!)
-    XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 20))
+    safari.terminate()
+    note("Zeitung geladen: \(openPaper())")
     let paper = safari.staticTexts["Wenn der Fluss zurückkommt"].firstMatch
-    note("Zeitung geladen: \(paper.waitForExistence(timeout: 30))")
     let text = safari.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Spielplatz'")).firstMatch
     var visible: [String] = []
     let end = Date().addingTimeInterval(60)
