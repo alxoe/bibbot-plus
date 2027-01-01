@@ -1,9 +1,7 @@
-import * as browser from 'webextension-polyfill'
-
 // Besonderheiten von Safari auf iPhone, iPad und Mac
 
 export const isSafari = () =>
-  browser.runtime.getURL('').startsWith('safari-web-extension:')
+  chrome.runtime.getURL('').startsWith('safari-web-extension:')
 
 type Injection = { result?: unknown; error?: unknown }
 
@@ -33,7 +31,7 @@ export const getNeededOrigins = (providerPermissions: string[] = []) =>
   isSafari()
     ? [
         ...providerPermissions,
-        ...(browser.runtime.getManifest().host_permissions || []),
+        ...(chrome.runtime.getManifest().host_permissions || []),
       ]
     : providerPermissions
 
@@ -44,7 +42,7 @@ export const findMissingAccess = async (
   if (!isSafari()) {
     return null
   }
-  return (await browser.permissions.contains({ origins })) ? null : NO_ACCESS
+  return (await chrome.permissions.contains({ origins })) ? null : NO_ACCESS
 }
 
 // Safari beendet das Hintergrundskript nach zwei Minuten, wenn es in dieser

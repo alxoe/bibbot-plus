@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test'
 // Muss vor den Modulen der Erweiterung geladen sein
-import { HOST, safari } from './fake_safari.js'
+import { HOST, install, safari } from './fake_safari.js'
 import { findMissingAccess, getNeededOrigins } from '../src/safari.js'
 import TabRunner from '../src/tabrunner.js'
 
 test.beforeEach(() => {
+  install()
   safari.protocol = 'safari-web-extension:'
   safari.allowed = true
 })

@@ -34,7 +34,7 @@ test('remembers the result it opens', async () => {
   Object.assign(globalThis, {
     browser: { runtime: { id: 'test' } },
     chrome: {
-      runtime: { id: 'test' },
+      runtime: { id: 'test', getURL: () => 'chrome-extension://test/' },
       scripting: { executeScript: async () => [{ result: results }] },
     },
   })

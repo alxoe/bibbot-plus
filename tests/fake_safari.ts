@@ -17,4 +17,7 @@ const api = {
   permissions: { contains: async () => safari.allowed },
   scripting: { executeScript: async () => safari.injections },
 }
-Object.assign(globalThis, { browser: api, chrome: api })
+// Auch vor jedem Test, andere Testdateien setzen eigene Objekte ein
+export const install = () =>
+  Object.assign(globalThis, { browser: api, chrome: api })
+install()

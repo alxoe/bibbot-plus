@@ -13,7 +13,7 @@ import { isSearchableQuery } from './genios_match.js'
 import { NotFoundError, widenSearch } from './notfound.js'
 import { getPopupHint, isAndroid } from './platform.js'
 import providers from './providers.js'
-import { findMissingAccess, resultOf } from './safari.js'
+import { findMissingAccess, isSafari, resultOf } from './safari.js'
 import sources from './sources.js'
 import TabRunner from './tabrunner.js'
 import {
@@ -572,10 +572,10 @@ class SourceBot {
     }
   }
 
-  // Firefox für Android kennt openerTabId nicht und zeigt nach dem Schließen
-  // irgendeinen Tab. Wer sich gerade angemeldet hat, soll zum Artikel zurück.
+  // Firefox für Android und Safari zeigen nach dem Schließen irgendeinen Tab.
+  // Wer sich gerade angemeldet hat, soll zum Artikel zurück.
   async closeTab() {
-    if (isAndroid() && this.articleTabId !== null) {
+    if ((isAndroid() || isSafari()) && this.articleTabId !== null) {
       const tab = await browser.tabs.get(this.tabId).catch(() => null)
       if (tab?.active) {
         await browser.tabs
