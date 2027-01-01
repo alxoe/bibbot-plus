@@ -29,6 +29,7 @@ import {
 } from './ui.js'
 
 import Extractor from './extractor.js'
+import ProgressBadge from './progress_badge.js'
 import { addSharingButton } from './services.js'
 import {
   ArticleSource,
@@ -49,6 +50,7 @@ class SiteBot implements SiteBotInterface {
   extractor: Extractor
   port?: browser.Runtime.Port | null
   helpUrl: string
+  badge: ProgressBadge | null = null
   manualTrigger = false
   scrolledTo: string | null = null
   sourceHost: HTMLElement | null = null
@@ -98,6 +100,7 @@ class SiteBot implements SiteBotInterface {
   }
 
   stop() {
+    this.badge?.remove()
     this.port?.disconnect()
     this.port = null
     this.shadow?.host.remove()
@@ -122,6 +125,7 @@ class SiteBot implements SiteBotInterface {
     const articleInfo = this.startInfoExtraction()
     console.log(LOG_NAME, 'ArticleInfo', articleInfo)
     if (articleInfo) {
+      this.badge = new ProgressBadge(this.shadow.host as HTMLElement)
       this.startBackgroundConnection(articleInfo)
     }
   }
@@ -222,6 +226,7 @@ class SiteBot implements SiteBotInterface {
   showUpdate(text) {
     const message: HTMLElement = this.shadow.querySelector(`#${MESSAGE_ID}`)
     message.innerText = text
+    this.badge?.update(text)
     // Es geht weiter, ein Hinweis auf den Tab ist damit erledigt
     this.shadow.querySelector<HTMLElement>(`#${LOADER_ID}`).style.display = ''
     this.shadow.querySelector<HTMLElement>(`#${ATTENTION_ID}`).hidden = true
@@ -318,6 +323,7 @@ class SiteBot implements SiteBotInterface {
       this.makeHelpLink('Hilfe mit Bildern'),
     )
     attention.hidden = false
+    this.badge?.update(title.textContent, false)
     this.scrollToAttention(attention, title.textContent)
   }
 
@@ -369,6 +375,9 @@ class SiteBot implements SiteBotInterface {
   }
 
   onDisconnect() {
+    if (this.badge?.busy) {
+      this.badge.update('Suche unterbrochen. Bitte die Seite neu laden.', false)
+    }
     this.port.onMessage.removeListener(this.onMessage)
     this.port.onDisconnect.removeListener(this.onDisconnect)
   }
@@ -376,6 +385,7 @@ class SiteBot implements SiteBotInterface {
   onMessage(event: Message) {
     console.log(LOG_NAME, event)
     if (event.type === ABORT_MESSAGE) {
+      this.badge?.remove()
       this.showPaywall()
       this.hideBot()
       return
@@ -418,6 +428,7 @@ class SiteBot implements SiteBotInterface {
 
   // Testmodus: Der Artikel wird absichtlich nicht geöffnet
   showTestResult(articleTitle: string) {
+    this.badge?.remove()
     this.hideLoading()
     this.shadow.querySelector<HTMLElement>(`#${INFO_ID}`).hidden = true
     this.shadow.querySelector(`#${MESSAGE_ID}`).textContent = ''
@@ -433,6 +444,7 @@ class SiteBot implements SiteBotInterface {
   }
 
   fail(event: FailedMessage) {
+    this.badge?.remove()
     this.shadow.querySelector(`#${MESSAGE_ID}`).textContent = ''
     const attention: HTMLElement = this.shadow.querySelector(`#${ATTENTION_ID}`)
     const title = document.createElement('strong')
@@ -576,6 +588,7 @@ class SiteBot implements SiteBotInterface {
     if (saveArticleUrl) {
       addSharingButton(main, content, saveArticleUrl)
     }
+    this.badge?.succeed()
   }
 }
 
