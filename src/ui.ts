@@ -164,3 +164,57 @@ export const NOT_FOUND_HTML = `<ul>
 <li>Gedruckte Artikel erscheinen in der Datenbank manchmal erst später.</li>
 <li>Manche Artikel gibt es nur online, oder Ihre Bibliothek hat die Zeitung nicht.</li>
 </ul>`
+
+// Quellenangabe über dem eingesetzten Text. Feste Farben und Größen, weil sie
+// auf jeder Zeitungsseite lesbar sein muss.
+export const SOURCE_ICON =
+  '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#007a5a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M8 10l3 3 5-5"/></svg>'
+
+export const SOURCE_CSS = `
+:host {
+  all: initial;
+  display: block;
+  grid-column: 1 / -1;
+  margin: 0 0 20px;
+}
+aside {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  border: 1px solid ${COLOR};
+  border-radius: 6px;
+  background: #f1faf7;
+  color: #1a2421;
+  font-family: system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: left;
+}
+.icon {
+  flex: none;
+  height: 26px;
+}
+.text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+a {
+  color: #006349;
+  font-weight: 600;
+}
+button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -10px -12px -10px 0;
+  border: 0;
+  background: none;
+  color: #3d4a46;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+`

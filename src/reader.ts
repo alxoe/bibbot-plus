@@ -144,6 +144,7 @@ class Reader {
       type: SUCCESS_MESSAGE,
       content: event.content,
       saveArticle: storageItems.saveArticle,
+      articleSource: event.articleSource,
     })
   }
 
