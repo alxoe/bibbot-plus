@@ -94,7 +94,7 @@ export interface PartialSite {
     teaser?: StringSelector
     edition?: StringSelector
   }
-  start?: (root: HTMLElement, paywall: HTMLElement) => boolean | void
+  start?: (root: HTMLElement, paywall: HTMLElement | null) => boolean | void
   mimic?: Mimicer
   insertAfterMain?: boolean
   insertContent?: (

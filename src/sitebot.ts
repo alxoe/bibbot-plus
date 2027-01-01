@@ -140,8 +140,17 @@ class SiteBot implements SiteBotInterface {
   }
 
   startInfoExtraction() {
-    if (!this.extractor.shouldExtract()) {
-      return
+    try {
+      if (!this.extractor.shouldExtract()) {
+        return
+      }
+    } catch (e) {
+      console.error(LOG_NAME, e)
+      this.setupUI()
+      this.showLoading()
+      this.showUpdate('Beim Starten der Suche trat ein Fehler auf.')
+      this.hideLoading()
+      return null
     }
     this.setupUI()
     this.showLoading()
@@ -177,7 +186,10 @@ class SiteBot implements SiteBotInterface {
   }
 
   showPaywall() {
-    this.extractor.getPaywall().style.display = 'block'
+    const paywall = this.extractor.getPaywall()
+    if (paywall) {
+      paywall.style.display = 'block'
+    }
   }
 
   showLoading() {

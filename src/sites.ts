@@ -776,7 +776,9 @@ const sites: Sites = {
       main: '.article-page',
     },
     start: (root, paywall) => {
-      paywall.style.display = 'none'
+      if (paywall) {
+        paywall.style.display = 'none'
+      }
       try {
         root
           .querySelector('.paragraph--faded')
@@ -2419,7 +2421,7 @@ const sites: Sites = {
       const style = document.createElement('style')
       style.textContent =
         '.upscore-paywall-placeholder { display: none !important }'
-      root.querySelector('.article-plus').append(style)
+      root.querySelector('.article-plus')?.append(style)
     },
     source: 'genios.de',
     sourceParams: {

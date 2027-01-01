@@ -50,7 +50,10 @@ class Extractor implements ExtractorInterface {
   }
 
   showPaywall() {
-    this.getPaywall().style.display = 'block'
+    const paywall = this.getPaywall()
+    if (paywall) {
+      paywall.style.display = 'block'
+    }
   }
 
   getMainContentArea() {
