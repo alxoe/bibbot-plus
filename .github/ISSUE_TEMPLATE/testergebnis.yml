@@ -5,7 +5,7 @@ labels: ["testergebnis"]
 body:
   - type: markdown
     attributes:
-      value: "Danke fürs Testen! Am einfachsten geht es über den **Testmodus** der Erweiterung (BibBot-Symbol, dann Testmodus), er füllt dieses Formular aus. **Bitte keine Ausweisnummer und kein Passwort eintragen.** Alles hier ist öffentlich."
+      value: "Danke fürs Testen! Am einfachsten geht es über den **Testmodus** der Erweiterung (BibBot-Symbol, dann „Testmodus starten“), er füllt dieses Formular aus. **Bitte keine Ausweisnummer und kein Passwort eintragen.** Alles hier ist öffentlich."
   - type: input
     id: bibliothek
     attributes:
@@ -17,11 +17,12 @@ body:
     id: version
     attributes:
       label: Version der Erweiterung
-  - type: dropdown
+  # Kein dropdown: Das füllt GitHub nicht aus dem Link des Testmodus aus
+  - type: input
     id: browser
     attributes:
       label: Browser
-      options: [Chrome, Firefox, Edge, Brave, Anderer]
+      placeholder: Chrome, Firefox, Edge, Brave ...
   - type: textarea
     id: ergebnisse
     attributes:
