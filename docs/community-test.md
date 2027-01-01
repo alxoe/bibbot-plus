@@ -50,7 +50,7 @@ Ohne GitHub-Konto kannst du die Ergebnisse mit **Text kopieren** jemandem mit Ko
 | ⚠️ kein Treffer | Der Artikel ist nur online erschienen, heißt gedruckt anders, oder die Bibliothek hat die Zeitung nicht |
 | ❌ falscher Artikel | Die Suche findet etwas anderes, die Regel für die Zeitung muss genauer werden |
 | ❌ BibBot startet nicht | Die Zeitung hat ihre Seite geändert, oder der Artikel ist frei lesbar |
-| ❌ Fehler | Meist hakt es bei der Anmeldung, die Meldung steht dabei |
+| ❌ Fehler | Meist hakt es bei der Anmeldung, die Meldung steht dabei. Kommst du dort auch von Hand nicht weiter, klick im Testmodus auf **Die Anmeldung bei der Bibliothek klappt nicht** |
 
 ## Stand der Tests
 

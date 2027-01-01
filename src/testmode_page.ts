@@ -252,6 +252,19 @@ get('nostart').addEventListener('click', async () => {
   }
   showRunning(null)
 })
+// BibBot wartet nach einer gescheiterten Anmeldung auf eine Eingabe von Hand.
+// Ohne diesen Knopf gäbe es dann kein Ergebnis, das man teilen kann.
+get('nologin').addEventListener('click', async () => {
+  const run = await getTestRun()
+  if (run) {
+    await saveTestResult(
+      run,
+      'failed',
+      'Die Anmeldung bei der Bibliothek klappt nicht',
+    )
+  }
+  showRunning(null)
+})
 get('cancel').addEventListener('click', () => showRunning(null))
 get('copy').addEventListener('click', async () => {
   await navigator.clipboard.writeText(
