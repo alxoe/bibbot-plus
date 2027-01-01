@@ -148,3 +148,56 @@
   margin: 0;
   padding: 0.4rem 0.9rem;
 }
+@media (max-width: 600px) {
+  form {
+    min-width: 0;
+    padding: 1rem;
+  }
+  form header {
+    margin: 0;
+    padding: 0.5rem 0;
+  }
+  #provider-options input,
+  #saveArticle,
+  #disable-site {
+    box-sizing: border-box;
+    width: 100%;
+  }
+  #library-list {
+    /* Die Bildschirmtastatur nimmt die untere Hälfte ein */
+    max-height: 40vh;
+  }
+  #disabled-sites select {
+    max-width: 100%;
+  }
+  #save-button,
+  #refresh-permissions-button,
+  #check-version {
+    width: 100%;
+    padding: 0.75rem 1rem;
+  }
+  #newssites,
+  #providers {
+    padding-left: 1.2rem;
+    overflow-wrap: anywhere;
+  }
+}
+/* Mit dem Finger braucht es größere Flächen */
+@media (pointer: coarse) {
+  input:not([type='checkbox']),
+  select,
+  #disabled-sites button,
+  #library-list li {
+    min-height: 44px;
+  }
+  input[type='checkbox'] {
+    width: 22px;
+    height: 22px;
+    vertical-align: middle;
+  }
+  form label:has(input[type='checkbox']),
+  section label,
+  summary {
+    padding: 8px 0;
+  }
+}

@@ -106,3 +106,70 @@ button:disabled {
   width: 100%;
   font-family: monospace;
 }
+.note {
+  box-sizing: border-box;
+}
+#filter {
+  box-sizing: border-box;
+}
+@media (max-width: 600px) {
+  #own {
+    min-width: 0;
+  }
+  #own-url {
+    min-width: 0;
+    flex-basis: 100%;
+  }
+  #filter {
+    width: 100%;
+  }
+  /* Angeheftet würde der Kasten den halben Bildschirm verdecken */
+  #running {
+    position: static;
+  }
+  #running button,
+  .row > button,
+  .row > .button {
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 0.5rem;
+    text-align: center;
+  }
+  #sites {
+    max-height: 60vh;
+  }
+  #sites li {
+    flex-wrap: nowrap;
+  }
+  #sites li > strong {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  #sites li > span {
+    flex: 0 1 auto;
+    font-size: 0.85rem;
+  }
+  #results li > span {
+    flex-basis: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+/* Mit dem Finger braucht es größere Flächen */
+@media (pointer: coarse) {
+  button,
+  .button,
+  input:not([type='checkbox']) {
+    min-height: 44px;
+  }
+  input[type='checkbox'] {
+    width: 22px;
+    height: 22px;
+    vertical-align: middle;
+  }
+  summary,
+  summary + label {
+    padding: 8px 0;
+  }
+}

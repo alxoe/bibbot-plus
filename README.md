@@ -40,7 +40,8 @@ Ist das originale BibBot installiert, dieses vorher deaktivieren, sonst arbeiten
 1. [bibbot-plus-firefox.xpi](https://github.com/alxoe/bibbot-plus/releases/latest/download/bibbot-plus-firefox.xpi) **in Firefox** anklicken.
 2. Der Installation zustimmen.
 
-Das Paket ist von Mozilla signiert. Falls Firefox die Datei nur herunterlädt oder nichts passiert: [Anleitung für Firefox](docs/firefox.md)
+Das Paket ist von Mozilla signiert. Firefox auf Android ist vorbereitet, aber noch nicht auf einem Gerät getestet:
+[Anleitung für Android](docs/firefox.md#firefox-auf-android). Falls Firefox die Datei nur herunterlädt oder nichts passiert: [Anleitung für Firefox](docs/firefox.md)
 
 ### Updates
 

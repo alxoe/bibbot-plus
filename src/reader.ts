@@ -122,6 +122,7 @@ class Reader {
       message.articleInfo,
       this.botCallback,
     )
+    this.sourceBot.articleTabId = this.senderTabId
     this.sourceBot.searchOnly = this.testRun?.searchOnly || false
     this.sourceBot.run()
   }
