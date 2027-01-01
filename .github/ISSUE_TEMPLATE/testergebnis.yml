@@ -5,7 +5,7 @@ labels: ["testergebnis"]
 body:
   - type: markdown
     attributes:
-      value: "Danke fürs Testen! Am einfachsten geht es über den **Testmodus** der Erweiterung (BibBot-Symbol, dann „Testmodus starten“), er füllt dieses Formular aus. **Bitte keine Ausweisnummer und kein Passwort eintragen.** Alles hier ist öffentlich."
+      value: "Danke fürs Testen! Am einfachsten geht es über den **Testmodus** der Erweiterung (BibBot-Symbol, dann „Hilf testen“), er füllt dieses Formular aus. **Bitte keine Ausweisnummer und kein Passwort eintragen.** Alles hier ist öffentlich."
   - type: input
     id: bibliothek
     attributes:

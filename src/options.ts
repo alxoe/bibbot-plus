@@ -241,7 +241,7 @@ async function confirmSave() {
       true,
     )
   } else {
-    showSaveStatus('Fertig, Sie können diese Seite jetzt schließen.')
+    showSaveStatus('Fertig, du kannst diese Seite jetzt schließen.')
   }
 }
 

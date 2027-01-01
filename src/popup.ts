@@ -74,7 +74,7 @@ async function showSiteSwitch() {
     )
     if (reason === 'problem') {
       status.textContent +=
-        ' Bitte melden Sie das Problem, damit wir es beheben können.'
+        ' Bitte melde das Problem, damit wir es beheben können.'
       const report = document.createElement('a')
       report.href = getReportUrl(domain)
       report.target = '_blank'
