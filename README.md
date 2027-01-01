@@ -312,6 +312,9 @@ npm run check-types
 npm run build
 # Run tests
 npm run test
+# Run only the tests that need neither news sites nor a library account,
+# these also run on GitHub for every pull request (needs openssl)
+npm run test-offline
 # Run tests with actual browser window for one domain
 npm run test -- --headed -g "zeit.de"
 ```
