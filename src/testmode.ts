@@ -4,8 +4,8 @@ import * as browser from 'webextension-polyfill'
 // viele Bibliotheken erlauben nur wenige Artikel im Monat. Die Ergebnisse
 // bleiben im Browser, bis jemand sie selbst teilt.
 
-// Der Tab, in dem gerade getestet wird. Tab-Nummern gelten nur bis zum Neustart
-// des Browsers, der Sitzungsspeicher auch.
+// Ein Tab, in dem getestet wird. Tab-Nummern gelten nur bis zum Neustart des
+// Browsers, der Sitzungsspeicher auch.
 export type TestRun = {
   tabId: number
   domain: string
@@ -33,14 +33,21 @@ export type TestResults = Record<string, TestResult>
 
 export const MAX_OPENED_PER_DAY = 3
 
+export const LIMIT_MESSAGE = `Heute wurden im Test schon ${MAX_OPENED_PER_DAY} Artikel ganz geöffnet.`
+
+const runKey = (tabId: number) => `testRun-${tabId}`
+
+// Ohne Tab der zuletzt gestartete Test
 export async function getTestRun(tabId?: number): Promise<TestRun | null> {
-  const { testRun } = await chrome.storage.session.get({ testRun: null })
-  const run = testRun as TestRun | null
-  return run && (tabId === undefined || run.tabId === tabId) ? run : null
+  const key = tabId === undefined ? 'testRun' : runKey(tabId)
+  const items = await chrome.storage.session.get({ [key]: null })
+  return items[key] as TestRun | null
 }
 
-export const setTestRun = (testRun: TestRun | null) =>
-  chrome.storage.session.set({ testRun })
+// Auch ältere Tests bleiben gemerkt. Sonst hielte BibBot ihren Tab für einen
+// normalen und würde den Artikel dort ganz öffnen.
+export const setTestRun = (testRun: TestRun) =>
+  chrome.storage.session.set({ testRun, [runKey(testRun.tabId)]: testRun })
 
 export async function getTestResults(): Promise<TestResults> {
   const { testResults } = await browser.storage.local.get({ testResults: {} })
