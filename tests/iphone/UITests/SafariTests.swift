@@ -44,7 +44,7 @@ final class SafariTests: XCTestCase {
   func openPaper() -> Bool {
     XCUIDevice.shared.system.open(URL(string: "https://www.faz.net/fluss")!)
     _ = safari.wait(for: .runningForeground, timeout: 30)
-    return safari.staticTexts["Wenn der Fluss zurückkommt"].firstMatch.waitForExistence(timeout: 30)
+    return safari.staticTexts["Wenn der Fluss zurückkommt"].firstMatch.waitForExistence(timeout: 150)
   }
 
   func test1Einschalten() {

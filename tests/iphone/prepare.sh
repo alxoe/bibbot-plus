@@ -20,3 +20,6 @@ xcrun simctl keychain "$udid" add-root-cert "$out/cert.pem"
 xcrun simctl install "$udid" "$(find "$out/app/Build/Products" -name '*.app' -maxdepth 2 | head -1)"
 xcrun simctl launch "$udid" io.github.alxoe.bibbotplus || true
 curl -sk -o /dev/null -w '::notice title=Server::%{http_code}\n' https://www.faz.net/fluss || echo "::warning title=Server::$(cat "$out/server.err")"
+# Der erste Start dauert auf den Rechnern von GitHub über eine Minute
+xcrun simctl openurl "$udid" https://www.faz.net/fluss
+for _ in $(seq 60); do grep -q GET "$out/server.log" && [ "$(grep -c GET "$out/server.log")" -gt 1 ] && break; sleep 2; done
