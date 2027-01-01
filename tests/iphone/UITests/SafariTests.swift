@@ -41,10 +41,16 @@ final class SafariTests: XCTestCase {
     return true
   }
 
+  // prepare.sh hat die Zeitung schon geöffnet, hier wird sie nur neu geladen
   func openPaper() -> Bool {
-    XCUIDevice.shared.system.open(URL(string: "https://www.faz.net/fluss")!)
-    _ = safari.wait(for: .runningForeground, timeout: 30)
-    return safari.staticTexts["Wenn der Fluss zurückkommt"].firstMatch.waitForExistence(timeout: 150)
+    safari.activate()
+    let reload = safari.buttons["ReloadButton"].firstMatch
+    guard reload.waitForExistence(timeout: 90) else { return false }
+    let address = safari.textFields["TabBarItemTitle"].firstMatch
+    guard (address.value as? String ?? "").contains("faz.net") else { return false }
+    reload.tap()
+    sleep(4)
+    return true
   }
 
   func test1Einschalten() {
@@ -79,7 +85,6 @@ final class SafariTests: XCTestCase {
   }
 
   func test2Artikel() {
-    safari.terminate()
     note("Zeitung geladen: \(openPaper())")
     let paper = safari.staticTexts["Wenn der Fluss zurückkommt"].firstMatch
     let text = safari.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Spielplatz'")).firstMatch
