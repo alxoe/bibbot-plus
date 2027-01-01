@@ -6,13 +6,10 @@ import { expect, test } from './fixtures'
 const EXAMPLE_URL =
   'https://www.berliner-zeitung.de/mensch-metropole/unterwegs-mit-der-mutter-des-satans-der-sprengstoff-mann-vom-bahnhof-neukoelln-li.2326828'
 
-test('content script', async ({ page, context }) => {
-  const serviceWorkerPromise = context.waitForEvent('serviceworker')
-
+// Echte Zeitungsseite und echte Bibliothek
+test('content script', { tag: '@live' }, async ({ page, context }) => {
   await page.goto(EXAMPLE_URL)
-  const shadowNode = await page
-    .locator('.bibbot-shadow-host')
-    .first()
+  const shadowNode = await page.locator('.bibbot-shadow-host').first()
   const shadowHTML = await shadowNode.evaluate(
     (node) => node.shadowRoot.innerHTML,
   )
@@ -20,8 +17,6 @@ test('content script', async ({ page, context }) => {
   await expect(shadowHTML).toContain('Pressedatenbank wird aufgerufen...')
   // library login page is opened in a new tab
   // but not as a popup from current page, instead via the background script
-
-  await serviceWorkerPromise
 
   let tries = 0
   let newPage
@@ -31,8 +26,8 @@ test('content script', async ({ page, context }) => {
       tries,
       pages.map((p) => p.url()),
     )
-    newPage = pages.find(
-      (p) => /ebibliotheken-hessen\.de|bib-hessen\.genios\.de/.test(p.url()),
+    newPage = pages.find((p) =>
+      /ebibliotheken-hessen\.de|bib-hessen\.genios\.de/.test(p.url()),
     )
     if (newPage !== undefined) {
       break
@@ -48,18 +43,11 @@ test('popup page', async ({ page, extensionId, context }) => {
   await expect(page.locator('body')).toContainText('BibBot')
   const settingsLink = await page.locator('#settings')
   await expect(settingsLink).toHaveText('Einstellungen')
+  const optionsPage = context.waitForEvent('page')
   await settingsLink.click()
-
-  const pages = context.pages()
-  console.log(pages.map((p) => p.url()))
-  const newPage = pages.find(
-    (p) =>
-      p
-        .url()
-        .indexOf(`chrome-extension://${extensionId}/options/options.html`) !==
-      -1,
-  )
-  expect(newPage).toBeTruthy()
+  await (
+    await optionsPage
+  ).waitForURL(`chrome-extension://${extensionId}/options/options.html`)
 })
 
 test('option page', async ({ page, extensionId }) => {

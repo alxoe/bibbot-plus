@@ -9,7 +9,7 @@ er **im Hintergrund einen neuen Tab**. Meist musst du dort nichts tun, der Tab s
 normal und kommt immer wieder vor. Sobald BibBot es erkennt:
 
 - erscheint auf der Zeitungsseite ein **orangefarbener Kasten**, der sagt, was zu tun ist
-- steht am BibBot-Symbol im Browser ein **!**
+- steht am BibBot-Symbol im Browser ein **!** (am Computer, in Firefox für Android gibt es kein Symbol)
 
 ![Oranger Kasten mit der Bitte, die Nutzungsbedingungen zu bestätigen](bilder/hinweis-bestaetigen.png)
 

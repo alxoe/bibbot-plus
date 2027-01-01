@@ -46,7 +46,7 @@ for (const site of siteTests) {
   const describeFn = SKIP_REASON[siteDomain]
     ? test.describe.skip
     : test.describe
-  describeFn(`testing with ${siteDomain}${exampleIndex > 0 ? `[${exampleIndex}]` : ''}`, () => {
+  describeFn(`testing with ${siteDomain}${exampleIndex > 0 ? `[${exampleIndex}]` : ''}`, { tag: '@live' }, () => {
     let needsSetup = true
     test.beforeEach(async ({ page }) => {
       if (!needsSetup) {

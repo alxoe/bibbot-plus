@@ -30,6 +30,7 @@ import {
 } from './ui.js'
 
 import Extractor from './extractor.js'
+import { getPopupHint } from './platform.js'
 import ProgressBadge from './progress_badge.js'
 import { addSharingButton } from './services.js'
 import {
@@ -285,8 +286,7 @@ class SiteBot implements SiteBotInterface {
     const title = document.createElement('strong')
     title.textContent = 'BibBot ist auf dieser Seite jetzt ausgeschaltet'
     const text = document.createElement('span')
-    text.textContent =
-      'Bitte melde das Problem, damit wir es beheben können. Wieder einschalten geht über das BibBot-Symbol im Browser.'
+    text.textContent = `Bitte melde das Problem, damit wir es beheben können. Wieder einschalten kannst du BibBot hier: ${getPopupHint()}.`
     const report = this.makeReportLink()
     report.className = 'bibbot-button'
     this.shadow

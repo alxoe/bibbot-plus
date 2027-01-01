@@ -11,6 +11,7 @@ import {
 } from './const.js'
 import { isSearchableQuery } from './genios_match.js'
 import { NotFoundError, widenSearch } from './notfound.js'
+import { getPopupHint, isAndroid } from './platform.js'
 import providers from './providers.js'
 import { findMissingAccess, resultOf } from './safari.js'
 import sources from './sources.js'
@@ -71,6 +72,8 @@ class SourceBot {
   tabOpen: boolean
   // Testmodus: nach dem Treffer aufhören, ohne den Artikel zu öffnen
   searchOnly = false
+  // Der Tab mit dem Zeitungsartikel
+  articleTabId: number | null = null
 
   constructor(
     sourceId,
@@ -135,7 +138,7 @@ class SourceBot {
     )
     if (neverSaved) {
       this.fail(
-        'Es sind noch keine Zugangsdaten gespeichert. Bitte in den BibBot-Einstellungen eintragen und auf „Speichern“ klicken (BibBot-Symbol im Browser, dann „Einstellungen“).',
+        `Es sind noch keine Zugangsdaten gespeichert. Bitte in den BibBot-Einstellungen eintragen und auf „Speichern“ klicken (${getPopupHint()}, dann „Einstellungen“).`,
       )
       return
     }
@@ -562,11 +565,25 @@ class SourceBot {
         ),
       })
 
-      browser.tabs.remove(this.tabId)
       this.cleanUp()
+      this.closeTab().catch(console.error)
     } else {
       this.fail('Bei Genios wurde kein Artikeltext gefunden.')
     }
+  }
+
+  // Firefox für Android kennt openerTabId nicht und zeigt nach dem Schließen
+  // irgendeinen Tab. Wer sich gerade angemeldet hat, soll zum Artikel zurück.
+  async closeTab() {
+    if (isAndroid() && this.articleTabId !== null) {
+      const tab = await browser.tabs.get(this.tabId).catch(() => null)
+      if (tab?.active) {
+        await browser.tabs
+          .update(this.articleTabId, { active: true })
+          .catch(console.error)
+      }
+    }
+    await browser.tabs.remove(this.tabId)
   }
 
   fail(message: string, details: { title?: string; searchUrl?: string } = {}) {

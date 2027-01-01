@@ -7,14 +7,33 @@ import {
   setSiteDisabled,
   siteName,
 } from './disabled_sites.js'
+import { isAndroid } from './platform.js'
 import sites from './sites.js'
 import { DisabledReason } from './types.js'
 import { checkVersion } from './version.js'
 
-document.querySelector('#settings').addEventListener('click', () => {
-  browser.runtime.openOptionsPage()
-  console.log('open options page')
+document.querySelector('#settings').addEventListener('click', async (e) => {
+  e.preventDefault()
+  await browser.runtime.openOptionsPage()
+  if (isAndroid()) {
+    window.close()
+  }
 })
+
+// Auf Android bliebe das Popup sonst über dem neuen Tab liegen, und Links mit
+// target="_blank" würden im Popup selbst geladen
+if (isAndroid()) {
+  document.addEventListener('click', async (e) => {
+    const link = (e.target as Element).closest<HTMLAnchorElement>(
+      'a[target="_blank"]',
+    )
+    if (link) {
+      e.preventDefault()
+      await browser.tabs.create({ url: link.href })
+      window.close()
+    }
+  })
+}
 
 checkVersion()
   .then(({ latest, updateAvailable }) => {

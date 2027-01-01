@@ -3,6 +3,7 @@ import * as browser from 'webextension-polyfill'
 import { COMMUNITY_URL, PROJECT_URL, storageDefaults } from './const.js'
 import { getDisabledSites, siteName } from './disabled_sites.js'
 import { findLibrary, getLabel, getLibraries } from './libraries.js'
+import { isAndroid } from './platform.js'
 import providers from './providers.js'
 import { isSafari } from './safari.js'
 import sites from './sites.js'
@@ -11,6 +12,7 @@ import {
   countOpenedToday,
   getTestResults,
   getTestRun,
+  LIMIT_MESSAGE,
   MAX_OPENED_PER_DAY,
   saveTestResult,
   setTestRun,
@@ -77,7 +79,7 @@ async function startTest(url: string) {
   const searchOnly = !get<HTMLInputElement>('full').checked
   if (!searchOnly && (await countOpenedToday()) >= MAX_OPENED_PER_DAY) {
     showOwnError(
-      `Heute wurden im Test schon ${MAX_OPENED_PER_DAY} Artikel ganz geöffnet. Ohne Abruf geht es weiter: unten das Häkchen entfernen.`,
+      `${LIMIT_MESSAGE} Ohne Abruf geht es weiter: unten das Häkchen entfernen.`,
     )
     return
   }
@@ -94,6 +96,7 @@ function showRunning(domain: string | null) {
   get('running').hidden = !waiting
   if (domain) {
     get('running-title').textContent = `Test läuft: ${siteName(domain)}`
+    get('running').scrollIntoView({ block: 'nearest' })
   }
 }
 
@@ -186,6 +189,16 @@ function showResults(results: TestResults) {
 // Senkrechte Striche würden die Tabelle zerlegen
 const cell = (text: string) => text.replace(/\|/g, '/').replace(/\s+/g, ' ')
 
+// Adressen von Anmeldeseiten können Zugangsdaten oder Sitzungen enthalten
+const cleanUrls = (text: string) =>
+  text.replace(/https?:\/\/[^\s"'<>]+/g, (address) => {
+    if (!URL.canParse(address)) {
+      return '…'
+    }
+    const { origin, pathname } = new URL(address)
+    return `${origin}${pathname}`
+  })
+
 const makeReport = (results: TestResults) =>
   [
     '| Zeitung | Ergebnis | Treffer oder Meldung | Artikel |',
@@ -194,7 +207,7 @@ const makeReport = (results: TestResults) =>
       .sort()
       .map((domain) => {
         const { outcome, detail, url } = results[domain]
-        return `| ${siteName(domain)} | ${OUTCOMES[outcome]} | ${cell(detail || '')} | ${url.split(/[?#]/)[0]} |`
+        return `| ${siteName(domain)} | ${OUTCOMES[outcome]} | ${cell(cleanUrls(detail || ''))} | ${cleanUrls(url)} |`
       }),
   ].join('\n')
 
@@ -211,7 +224,7 @@ function getBrowserName() {
   }
   // Brave gibt sich in der Kennung als Chrome aus
   const label = 'brave' in navigator ? 'Brave' : name === 'Edg' ? 'Edge' : name
-  return `${label} ${version}`
+  return `${label} ${version}${isAndroid() ? ' (Android)' : ''}`
 }
 
 function updateSendLink() {
