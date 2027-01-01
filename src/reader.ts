@@ -13,7 +13,14 @@ import {
 } from './const.js'
 import SourceBot from './sourcebot.js'
 import { increaseStats } from './stats.js'
-import { getTestRun, increaseOpenedToday, saveTestResult } from './testmode.js'
+import {
+  countOpenedToday,
+  getTestRun,
+  increaseOpenedToday,
+  LIMIT_MESSAGE,
+  MAX_OPENED_PER_DAY,
+  saveTestResult,
+} from './testmode.js'
 import type { TestOutcome, TestRun } from './testmode.js'
 import { BibbotOptions, InitMessage, Message } from './types.js'
 
@@ -30,6 +37,9 @@ function retrieveStorage() {
     }
   })
 }
+
+// Tests mit ganzem Artikel, die noch laufen und deshalb noch nicht gezählt sind
+const runningFullTests = new Set<Reader>()
 
 class Reader {
   port: Runtime.Port
@@ -69,6 +79,16 @@ class Reader {
           return
         }
         this.testRun = await getTestRun(this.senderTabId)
+        if (this.testRun && !this.testRun.searchOnly) {
+          // Auch hier prüfen: Neu laden oder ein weiterer Artikel im Test-Tab
+          // startet den Abruf ohne den Testmodus
+          const opened = await countOpenedToday()
+          if (opened + runningFullTests.size >= MAX_OPENED_PER_DAY) {
+            this.postMessage({ type: FAILED_MESSAGE, message: LIMIT_MESSAGE })
+            return
+          }
+          runningFullTests.add(this)
+        }
         this.retrieveArticle(message)
       })
     } else if (message.type === GOTOTAB_MESSAGE) {
@@ -136,7 +156,9 @@ class Reader {
   success(event) {
     if (this.testRun) {
       this.saveTest('opened')
-      increaseOpenedToday().catch(console.error)
+      increaseOpenedToday()
+        .catch(console.error)
+        .finally(() => runningFullTests.delete(this))
     }
     if (storageItems.keepStats) {
       increaseStats(this.domain)
@@ -150,6 +172,7 @@ class Reader {
   }
 
   fail(event) {
+    runningFullTests.delete(this)
     this.saveTest(event.searchUrl ? 'notfound' : 'failed', event.message)
     // Die Verbindung bleibt, damit der Knopf „Zum geöffneten Tab“ noch geht
     this.postMessage(event)
