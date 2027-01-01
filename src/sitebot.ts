@@ -130,6 +130,10 @@ class SiteBot implements SiteBotInterface {
     const shadowHost = document.createElement('div')
     // stable hook for tests (tests/extension.spec.ts)
     shadowHost.classList.add('bibbot-shadow-host')
+    // Eigener Stacking-Context, damit Overlays (z. B. Fade-Gradienten per
+    // ::before mit negativem margin-top) den Button nicht überdecken
+    shadowHost.style.position = 'relative'
+    shadowHost.style.zIndex = '1'
 
     loadingArea.parentNode.insertBefore(shadowHost, loadingArea.nextSibling)
 

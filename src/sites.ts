@@ -658,6 +658,12 @@ const sites: Sites = {
         'article [data-selector="body-elements-container"]',
         'article',
       ],
+      // body-elements liegt position: absolute in div.overflow-hidden; im
+      // manuellen Modus lief start() noch nicht und der Button würde überdeckt
+      loader: [
+        'article [data-external-selector="upper-toolbar"]',
+        'article > header',
+      ],
       paywall:
         '.wall.paywall, #faz-paywall, [data-external-selector*="paywall-article"]',
     },
