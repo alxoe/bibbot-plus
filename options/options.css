@@ -21,6 +21,36 @@
 #update-notice a {
   color: #8a3d00;
 }
+#help-wanted {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  box-sizing: border-box;
+  max-width: 600px;
+  margin: 1rem auto;
+  padding: 1rem;
+  border: 3px solid #007a5a;
+  border-radius: 6px;
+  background: #e8f3ef;
+  color: #1a1a1a;
+}
+#help-wanted p {
+  flex: 1;
+  min-width: 16rem;
+  margin: 0;
+}
+#help-wanted strong {
+  display: block;
+}
+#help-wanted a {
+  padding: 0.75rem 1.5rem;
+  border-radius: 5px;
+  background: #007a5a;
+  color: #fff;
+  font-weight: bold;
+  text-decoration: none;
+}
 #save-button {
   min-width: 12rem;
 }

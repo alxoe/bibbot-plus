@@ -199,10 +199,14 @@ const makeReport = (results: TestResults) =>
 
 function getBrowserName() {
   const agent = navigator.userAgent
-  if (agent.includes('Firefox/')) {
-    return 'Firefox'
+  const [, name, version] =
+    agent.match(/(Firefox|Edg)\/(\d+)/) || agent.match(/(Chrome)\/(\d+)/) || []
+  if (!name) {
+    return ''
   }
-  return agent.includes('Edg/') ? 'Edge' : 'Chrome'
+  // Brave gibt sich in der Kennung als Chrome aus
+  const label = 'brave' in navigator ? 'Brave' : name === 'Edg' ? 'Edge' : name
+  return `${label} ${version}`
 }
 
 function updateSendLink() {
@@ -268,7 +272,7 @@ get('nologin').addEventListener('click', async () => {
 get('cancel').addEventListener('click', () => showRunning(null))
 get('copy').addEventListener('click', async () => {
   await navigator.clipboard.writeText(
-    `Bibliothek: ${library}\nVersion: ${browser.runtime.getManifest().version}, ${getBrowserName()}\n\n${get<HTMLTextAreaElement>('report').value}`,
+    `Bibliothek: ${library}\nVersion: ${browser.runtime.getManifest().version}\nBrowser: ${getBrowserName()}\n\n${get<HTMLTextAreaElement>('report').value}`,
   )
   get('copy').textContent = 'Kopiert ✓'
   setTimeout(() => {
