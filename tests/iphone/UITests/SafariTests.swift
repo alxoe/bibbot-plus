@@ -12,13 +12,14 @@ final class SafariTests: XCTestCase {
 
   // Nur Beschriftungen, damit die Ausgabe lesbar bleibt
   func dump(_ app: XCUIApplication, _ title: String) {
-    let labels = app.descendants(matching: .any).allElementsBoundByIndex.prefix(400)
-      .compactMap { e -> String? in
-        let text = e.label.isEmpty ? e.identifier : e.label
-        return text.isEmpty ? nil : text
-      }
+    // Ein Abbild auf einmal, einzeln abgefragt ändern sich die Elemente dabei
+    let labels = app.debugDescription.components(separatedBy: "\n").compactMap { line -> String? in
+      guard let range = line.range(of: "(label|identifier|value): .*", options: .regularExpression) else { return nil }
+      let kind = line.trimmingCharacters(in: CharacterSet(charactersIn: " →")).components(separatedBy: ",")[0]
+      return "\(kind) \(line[range])"
+    }
     var seen = Set<String>()
-    note("\(title): " + labels.filter { seen.insert($0).inserted }.joined(separator: " | ").prefix(3000))
+    note("\(title): " + labels.filter { seen.insert($0).inserted }.joined(separator: " | ").prefix(3300))
   }
 
   func open(_ label: String) {
@@ -28,6 +29,7 @@ final class SafariTests: XCTestCase {
     if !item.exists { dump(settings, "Nicht gefunden: \(label)") }
     XCTAssertTrue(item.exists, label)
     item.tap()
+    note("Geöffnet: \(label)")
   }
 
   func test1Einschalten() {

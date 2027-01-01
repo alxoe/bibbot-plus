@@ -16,7 +16,7 @@ node -e '
 const fs = require("fs")
 const file = process.argv[1]
 const manifest = JSON.parse(fs.readFileSync(file, "utf8"))
-manifest.background = { scripts: ["build/background.js"] }
+manifest.background = { scripts: ["build/background.js"], persistent: false }
 manifest.browser_specific_settings = { safari: { strict_min_version: "18.0" } }
 fs.writeFileSync(file, JSON.stringify(manifest, null, 2) + "\n")
 ' "$out/manifest.json"
