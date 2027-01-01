@@ -1894,34 +1894,35 @@ const sites: Sites = {
     testSetup: consentShadowRoot({}),
     examples: [
       {
-        url: 'https://www.mopo.de/hamburg/vor-29-jahren-stillgelegt-das-wird-jetzt-aus-dem-schellfischtunnel/?reduced=true',
+        url: 'https://www.mopo.de/hamburg/historisch/makabrer-gehts-nicht-das-steckt-hinter-dem-schaurigen-job-der-hamburger-stadtleichenfrau/4946762',
         selectors: {
           query:
-            '"und knarzt als Ines Hinrichs vom Landesbetrieb Straßen Brücken und Gewässer LSBG das"',
+            '"Hamburg im 18 oder frühen 19 Jahrhundert ertrank einem Verbrechen zum Opfer fiel"',
         },
       },
     ],
     selectors: {
-      query: makeQueryFunc('section#main p'),
-      date: '.elementor-post-info__item--type-date',
-      paywall: '#poool-widget',
-      main: 'section#main',
+      // Davor stehen im selben Bereich noch Ressort und Vorspann
+      query: makeQueryFunc('section#main .bodytext > p'),
+      date: 'section#main time@datetime',
+      // Das leere Element steht auch in freien Artikeln
+      paywall: 'body.has-paywall #poool-widget',
+      main: 'section#main .bodytext',
     },
-    start: (root) => {
-      const p = root.querySelector('.paywall-fade')
-      if (p) {
-        p.classList.remove('paywall-fade')
-      }
-      const paywall = root.querySelector(
-        '.elementor-widget-theme-post-content > .elementor-widget-container > div > div[data-elementor-type="section"]',
-      ) as HTMLElement | null
-      if (paywall) {
-        paywall.style.display = 'none'
-      }
+    // Die Bezahlschranke setzt die Höhe des Artikeltexts auf null, darin wäre
+    // der gefundene Artikel unsichtbar
+    insertAfterMain: true,
+    insertContent: (siteBot, main, content) => {
+      siteBot.hideBot()
+      const locked = main.previousElementSibling as HTMLElement
+      main.className = locked.className
+      locked.style.display = 'none'
+      main.innerHTML = content
     },
     waitOnLoad: 1000,
     source: 'genios.de',
-    dateRange: [14, 1],
+    // Die gedruckte Ausgabe erscheint wöchentlich, oft erst nach dem Artikel
+    dateRange: [14, 7],
     sourceParams: {
       dbShortcut: 'MOPO',
       sourceNames: ['Hamburger Morgenpost'],

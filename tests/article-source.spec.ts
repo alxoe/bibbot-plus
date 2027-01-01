@@ -137,3 +137,26 @@ test('leaves out the same title and goes away with the article', async ({
   })
   await expect(box).toHaveCount(0)
 })
+
+test('shows the article on mopo.de outside of the locked text', async ({
+  page,
+}) => {
+  const html = (body: string) => `<body class="${body}"><section id="main">
+<div class="articleHeader"><p class="kicker">Polizei</p><p>Vorspann</p>
+<time datetime="2027-01-01T06:22:43.000Z">1. Januar 2027 - 07:22</time></div>
+<div class="bodytext" style="overflow: hidden; height: 0px"><p>Eins zwei drei vier, fünf sechs sieben.</p></div>
+<div id="poool-widget">Abo</div></section>`
+  const logs = []
+  page.on('console', async (message) => {
+    if (message.text().includes('ArticleInfo')) {
+      logs.push(await message.args().at(-1).jsonValue())
+    }
+  })
+  await openPage(page, 'https://www.mopo.de/a/1', html('has-paywall'))
+  await sendArticle(page, 'Titel')
+  await expect(page.getByText('Zweiter Absatz.')).toBeInViewport()
+  await expect(page.locator('#poool-widget')).toBeHidden()
+  await expect(page.getByText('Eins zwei')).toBeHidden()
+  await expect.poll(() => logs[0]?.query).toBe('"drei vier fünf sechs sieben"')
+  expect(logs[0].dateEnd).toBe('08.01.2027')
+})
