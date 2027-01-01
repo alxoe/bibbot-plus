@@ -3,6 +3,7 @@ import * as browser from 'webextension-polyfill'
 import { COMMUNITY_URL, PROJECT_URL, storageDefaults } from './const.js'
 import { getDisabledSites, siteName } from './disabled_sites.js'
 import { findLibrary, getLabel, getLibraries } from './libraries.js'
+import { isAndroid } from './platform.js'
 import providers from './providers.js'
 import sites from './sites.js'
 import {
@@ -93,6 +94,7 @@ function showRunning(domain: string | null) {
   get('running').hidden = !waiting
   if (domain) {
     get('running-title').textContent = `Test läuft: ${siteName(domain)}`
+    get('running').scrollIntoView({ block: 'nearest' })
   }
 }
 
@@ -206,7 +208,7 @@ function getBrowserName() {
   }
   // Brave gibt sich in der Kennung als Chrome aus
   const label = 'brave' in navigator ? 'Brave' : name === 'Edg' ? 'Edge' : name
-  return `${label} ${version}`
+  return `${label} ${version}${isAndroid() ? ' (Android)' : ''}`
 }
 
 function updateSendLink() {
