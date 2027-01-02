@@ -37,6 +37,7 @@ export function getFailOnMissingActionCode(
       return find()
     },
     args: [selector, waitMs, ACTION_TARGET_RETRY_MS, emptyText],
+    needsResult: true,
     resultFunc: (result) => {
       if (result === true) {
         return result

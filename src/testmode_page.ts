@@ -5,6 +5,7 @@ import { getDisabledSites, siteName } from './disabled_sites.js'
 import { findLibrary, getLabel, getLibraries } from './libraries.js'
 import { isAndroid } from './platform.js'
 import providers from './providers.js'
+import { isSafari } from './safari.js'
 import sites from './sites.js'
 import {
   clearTestResults,
@@ -212,6 +213,10 @@ const makeReport = (results: TestResults) =>
 
 function getBrowserName() {
   const agent = navigator.userAgent
+  if (isSafari()) {
+    const mobile = navigator.maxTouchPoints > 0 ? ' (iPhone/iPad)' : ''
+    return `Safari ${agent.match(/Version\/([\d.]+)/)?.[1] || ''}${mobile}`
+  }
   const [, name, version] =
     agent.match(/(Firefox|Edg)\/(\d+)/) || agent.match(/(Chrome)\/(\d+)/) || []
   if (!name) {

@@ -10,6 +10,7 @@ import {
 } from './disabled_sites.js'
 import { setupLibrarySearch } from './library_search.js'
 import providers from './providers.js'
+import { getNeededOrigins } from './safari.js'
 import sites from './sites.js'
 import { DisabledReason, StorageItems } from './types.js'
 import { checkVersion } from './version.js'
@@ -287,8 +288,8 @@ async function save(): Promise<boolean> {
   }
 
   // Zuerst anfragen: Firefox erlaubt das nur direkt nach einem Klick
-  requestPermissions(providers[provider].permissions).catch((e) =>
-    console.log('Permissions not requested', e),
+  requestPermissions(getNeededOrigins(providers[provider].permissions)).catch(
+    (e) => console.log('Permissions not requested', e),
   )
   try {
     await browser.storage.sync.set(values)
@@ -316,7 +317,7 @@ async function checkPermissions(): Promise<boolean> {
   const inputs = getInputs()
   const provider = inputs.provider.value
   const neededPermissions = await getNeededPermissions(
-    providers[provider].permissions,
+    getNeededOrigins(providers[provider].permissions),
   )
   console.log('Missing permissions', neededPermissions)
   const needed = neededPermissions.length > 0
@@ -348,7 +349,7 @@ async function getNeededPermissions(
 async function requestNeededPermissions() {
   const inputs = getInputs()
   const provider = inputs.provider.value
-  await requestPermissions(providers[provider].permissions)
+  await requestPermissions(getNeededOrigins(providers[provider].permissions))
 }
 
 async function requestPermissions(providerPermissions) {

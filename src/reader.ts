@@ -7,10 +7,12 @@ import {
   FOUND_MESSAGE,
   GOTOTAB_MESSAGE,
   INIT_MESSAGE,
+  KEEP_ALIVE_MESSAGE,
   STATUS_MESSAGE,
   SUCCESS_MESSAGE,
   storageDefaults,
 } from './const.js'
+import { startKeepAlive } from './safari.js'
 import SourceBot from './sourcebot.js'
 import { increaseStats } from './stats.js'
 import {
@@ -49,6 +51,7 @@ class Reader {
   sourceId?: string
   domain?: string
   testRun: TestRun | null = null
+  stopKeepAlive?: () => void
 
   constructor(port) {
     this.port = port
@@ -124,10 +127,16 @@ class Reader {
     )
     this.sourceBot.articleTabId = this.senderTabId
     this.sourceBot.searchOnly = this.testRun?.searchOnly || false
+    this.stopKeepAlive = startKeepAlive(() =>
+      this.postMessage({ type: KEEP_ALIVE_MESSAGE }),
+    )
     this.sourceBot.run()
   }
 
   botCallback(event: Message) {
+    if (event.type !== STATUS_MESSAGE) {
+      this.stopKeepAlive?.()
+    }
     if (event.type === STATUS_MESSAGE) {
       this.sendStatusMessage(event)
     } else if (event.type === FAILED_MESSAGE) {
@@ -179,6 +188,7 @@ class Reader {
   }
 
   cleanUp() {
+    this.stopKeepAlive?.()
     this.port.onMessage.removeListener(this.onMessage)
     this.port.onDisconnect.removeListener(this.onDisconnect)
   }

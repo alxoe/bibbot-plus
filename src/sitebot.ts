@@ -7,6 +7,7 @@ import {
   GOTOTAB_MESSAGE,
   HELP_URL,
   INIT_MESSAGE,
+  KEEP_ALIVE_MESSAGE,
   LOG_NAME,
   PORT_NAME,
   STATUS_MESSAGE,
@@ -383,6 +384,9 @@ class SiteBot implements SiteBotInterface {
   }
 
   onMessage(event: Message) {
+    if (event.type === KEEP_ALIVE_MESSAGE) {
+      return
+    }
     console.log(LOG_NAME, event)
     if (event.type === ABORT_MESSAGE) {
       this.badge?.remove()

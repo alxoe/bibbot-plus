@@ -63,6 +63,7 @@ const openPage = async (page: Page, path: string) => {
         id: 'test',
         getManifest: () => ({ version: '1.3' }),
         getBrowserInfo: async () => ({}),
+        getURL: () => 'moz-extension://test/',
         openOptionsPage: async () => calls.push(['options']),
       },
       action: {

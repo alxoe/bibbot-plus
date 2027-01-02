@@ -13,6 +13,7 @@ import { isSearchableQuery } from './genios_match.js'
 import { NotFoundError, widenSearch } from './notfound.js'
 import { getPopupHint, isAndroid } from './platform.js'
 import providers from './providers.js'
+import { findMissingAccess, isSafari, resultOf } from './safari.js'
 import sources from './sources.js'
 import TabRunner from './tabrunner.js'
 import {
@@ -156,6 +157,15 @@ class SourceBot {
       )
       return
     }
+    const { domain } = this.getParams()
+    const missingAccess = await findMissingAccess([
+      ...(this.provider.permissions || []),
+      ...(/\.genios\.de$/.test(domain) ? [`https://${domain}/*`] : []),
+    ])
+    if (missingAccess !== null) {
+      this.fail(missingAccess)
+      return
+    }
     const url = this.makeUrl(this.provider.start || this.source.start)
     const tab = await browser.tabs.create({
       url,
@@ -273,7 +283,7 @@ class SourceBot {
         },
         args: [loginForm],
       })
-      return result[0].result as GATE | null
+      return resultOf<GATE | null>(result)
     } catch (e) {
       // Kein Zugriff auf die Seite, der normale Ablauf meldet den Fehler
       console.log('gate check failed', e)
@@ -336,8 +346,9 @@ class SourceBot {
         func: (selector) => document.querySelector(selector) !== null,
         args: [this.source.loggedIn],
       })
-      console.log('loggedin?', result[0].result)
-      return result[0].result
+      const loggedIn = resultOf<boolean>(result)
+      console.log('loggedin?', loggedIn)
+      return loggedIn
     }
     return false
   }
@@ -354,7 +365,7 @@ class SourceBot {
         func: (selector) => document.querySelector(selector) !== null,
         args: [this.source.loggedIn],
       })
-      return result[0].result as boolean
+      return resultOf<boolean>(result)
     } catch {
       return true
     }
@@ -561,10 +572,10 @@ class SourceBot {
     }
   }
 
-  // Firefox für Android kennt openerTabId nicht und zeigt nach dem Schließen
-  // irgendeinen Tab. Wer sich gerade angemeldet hat, soll zum Artikel zurück.
+  // Firefox für Android und Safari zeigen nach dem Schließen irgendeinen Tab.
+  // Wer sich gerade angemeldet hat, soll zum Artikel zurück.
   async closeTab() {
-    if (isAndroid() && this.articleTabId !== null) {
+    if ((isAndroid() || isSafari()) && this.articleTabId !== null) {
       const tab = await browser.tabs.get(this.tabId).catch(() => null)
       if (tab?.active) {
         await browser.tabs

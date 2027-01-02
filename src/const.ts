@@ -10,6 +10,8 @@ export const FAILED_MESSAGE = 'failed'
 export const FOUND_MESSAGE = 'found'
 export const ABORT_MESSAGE = 'abort'
 export const STATUS_MESSAGE = 'status'
+// Hält nur die Verbindung wach, siehe safari.ts
+export const KEEP_ALIVE_MESSAGE = 'keepalive'
 export const PROJECT_URL = 'https://github.com/alxoe/bibbot-plus'
 export const HELP_URL = `${PROJECT_URL}/blob/main/docs/anmeldung.md`
 export const COMMUNITY_URL = `${PROJECT_URL}/blob/main/docs/community-test.md`
