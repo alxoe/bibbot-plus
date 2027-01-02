@@ -25,6 +25,7 @@ Mozilla widerrufen und neue erzeugen.
    Liegt die Version schon bei Mozilla, wird sie nur abgeholt, auch wenn sie von Hand eingereicht wurde.
 4. Danach liegt bei den [Releases](https://github.com/alxoe/bibbot-plus/releases) ein Entwurf mit beiden Dateien. Text anpassen und auf
    **Publish release** klicken. Ohne diesen Klick wird nichts veröffentlicht.
+   Ist der [Chrome Web Store](chrome-store.md) eingerichtet, geht das Chrome-Paket damit auch dort zur Prüfung.
 5. `updates.json` aus dem Download des Laufs erst **nach** dem Release auf main bringen. Ab dann holt sich Firefox die neue Version.
 
 Passt die signierte Datei nicht zum Stand von main, entsteht kein Entwurf. Das passiert, wenn nach dem Einreichen noch etwas auf main kam

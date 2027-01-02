@@ -396,6 +396,7 @@ Add testing data to site objects like this:
 1. Raise `version` in `manifest.json`, run `./dist-plus.sh`
 2. Create a release with the plain version as tag, for example `1.2`, and attach `bibbot-plus-chrome.zip` and the signed
    `bibbot-plus-firefox.xpi` (see `docs/firefox-signieren.md`). The extension reads the tag when it checks for updates.
+3. Publishing the release also submits the Chrome package to the Chrome Web Store, once that is set up (see `docs/chrome-store.md`).
 
 ## Herkunft und Lizenz
 

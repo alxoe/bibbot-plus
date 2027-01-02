@@ -12,7 +12,7 @@ import { setupLibrarySearch } from './library_search.js'
 import providers from './providers.js'
 import sites from './sites.js'
 import { DisabledReason, StorageItems } from './types.js'
-import { checkVersion } from './version.js'
+import { checkVersion, FROM_STORE } from './version.js'
 
 type InputOptions = {
   provider?: HTMLInputElement
@@ -475,4 +475,5 @@ document
 document
   .getElementById('check-version')
   .addEventListener('click', () => showVersion(true))
+document.getElementById('update-settings').hidden = FROM_STORE
 showVersion().catch(console.error)
