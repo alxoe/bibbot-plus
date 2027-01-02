@@ -566,7 +566,8 @@ const KURIER: Sites[string] = {
   source: 'genios.de',
   sourceParams: {
     dbShortcut: 'KUR',
-    sourceNames: ['Kurier (APA)'],
+    // Genios führt die APA-Titel inzwischen ohne den Zusatz „(APA)“
+    sourceNames: ['Kurier', 'Kurier (APA)'],
   },
   waitOnLoad: true,
 }
@@ -1306,7 +1307,7 @@ const sites: Sites = {
     ...GA,
     sourceParams: {
       dbShortcut: 'GAZ',
-      sourceNames: ['Bonner General-Anzeiger'],
+      sourceNames: ['General-Anzeiger Bonn', 'Bonner General-Anzeiger'],
     },
   },
   'www.ksta.de': {
@@ -1331,6 +1332,7 @@ const sites: Sites = {
     },
   },
   'www.tagesanzeiger.ch': {
+    ...TAMEDIA,
     examples: [
       {
         url: 'https://www.tagesanzeiger.ch/migros-148-filialen-nach-verkaeufen-von-micasa-und-co-weg-628136857612',
@@ -1340,28 +1342,6 @@ const sites: Sites = {
         },
       },
     ],
-    selectors: {
-      // the lead sits in article > div.ContentHead > p.lead (not a direct
-      // child of article), and makeQueryFunc strips punctuation that breaks
-      // the Genios query, see #754
-      query: makeQueryFunc('article p span', false),
-      date: 'time',
-      paywall: '#piano-premium',
-      main: 'article',
-    },
-    mimic: (content, main) => {
-      const className = main.parentNode?.querySelector('article p')?.className
-      return content.replace(/<p>/g, `<p class="${className}">`)
-    },
-    insertContent: (siteBot, main, content) => {
-      siteBot.hideBot()
-      const paras = main.parentNode?.querySelectorAll(
-        'article figure + p, article p + p',
-      )
-      Array.from(paras ?? []).forEach((p) => p.remove())
-      main.innerHTML += content
-    },
-    source: 'genios.de',
     sourceParams: {
       dbShortcut: 'TAG,TAS',
       sourceNames: ['Tages-Anzeiger', 'Tages-Anzeiger SonntagsZeitung'],
@@ -1507,13 +1487,32 @@ const sites: Sites = {
     selectors: {
       query: makeQueryFunc('#article-body-paid-content p', false),
       date: 'time@datetime',
-      paywall: '#piano-inline-paywall',
+      // Beide Elemente sind gemeldet, siehe stefanw/bibbot PR 739 und 755
+      paywall: '#piano-inline-paywall, #piano-inline-bottom',
       main: '#article-body-paid-content',
     },
     source: 'genios.de',
     sourceParams: {
-      dbShortcut: 'AAUG',
-      sourceNames: ['Augsburger Allgemeine'],
+      dbShortcut:
+        'AAUG,AIAN,DOZG,DOWZ,FRAG,GBZG,ITZG,KBZT,LBTB,MHZG,MSNR,NUZG,NBRS,RSNR,SMAG,WGZG',
+      sourceNames: [
+        'Augsburger Allgemeine',
+        'Aichacher Nachrichten',
+        'Donau Zeitung',
+        'Donauwörther Zeitung',
+        'Friedberger Allgemeine',
+        'Günzburger Zeitung',
+        'Illertisser Zeitung',
+        'Königsbrunner Zeitung',
+        'Landsberger Tagblatt',
+        'Mindelheimer Zeitung',
+        'Mittelschwäbische Nachrichten',
+        'Neu-Ulmer Zeitung',
+        'Neuburger Rundschau',
+        'Rieser Nachrichten',
+        'Schwabmünchner Allgemeine',
+        'Wertinger Zeitung',
+      ],
     },
     examples: [
       {
@@ -1534,8 +1533,14 @@ const sites: Sites = {
     },
     source: 'genios.de',
     sourceParams: {
-      dbShortcut: 'MPW',
-      sourceNames: ['Main-Post'],
+      dbShortcut: 'MPW,BVH,SWT,VBW,VZS',
+      sourceNames: [
+        'Main-Post',
+        'Bote vom Haßgau',
+        'Schweinfurter Tagblatt',
+        'Volksblatt Würzburg',
+        'Volkszeitung Schweinfurt',
+      ],
     },
     examples: [
       {
@@ -1570,7 +1575,7 @@ const sites: Sites = {
     source: 'genios.de',
     sourceParams: {
       dbShortcut: 'FALT',
-      sourceNames: ['Falter (APA)'],
+      sourceNames: ['Falter', 'Falter (APA)'],
     },
   },
   'www.stuttgarter-zeitung.de': {
@@ -1600,12 +1605,14 @@ const sites: Sites = {
     waitOnLoad: 1000,
     source: 'genios.de',
     sourceParams: {
-      dbShortcut: 'STZ,STZO,STN,STNO',
+      dbShortcut: 'STZ,STZO,STN,STNO,ESZ,ESZO',
       sourceNames: [
         'Stuttgarter Zeitung',
         'Stuttgarter Zeitung online',
         'Stuttgarter Nachrichten',
         'Stuttgarter Nachrichten online',
+        'Eßlinger Zeitung',
+        'esslinger-zeitung.de',
       ],
     },
   },
@@ -1635,12 +1642,14 @@ const sites: Sites = {
     waitOnLoad: 1000,
     source: 'genios.de',
     sourceParams: {
-      dbShortcut: 'STZ,STZO,STN,STNO',
+      dbShortcut: 'STZ,STZO,STN,STNO,ESZ,ESZO',
       sourceNames: [
         'Stuttgarter Zeitung',
         'Stuttgarter Zeitung online',
         'Stuttgarter Nachrichten',
         'Stuttgarter Nachrichten online',
+        'Eßlinger Zeitung',
+        'esslinger-zeitung.de',
       ],
     },
   },
@@ -1789,7 +1798,7 @@ const sites: Sites = {
     source: 'genios.de',
     sourceParams: {
       dbShortcut: 'SN',
-      sourceNames: ['Salzburger Nachrichten (APA)'],
+      sourceNames: ['Salzburger Nachrichten', 'Salzburger Nachrichten (APA)'],
     },
   },
   'www.kleinezeitung.at': {
@@ -1815,7 +1824,7 @@ const sites: Sites = {
     source: 'genios.de',
     sourceParams: {
       dbShortcut: 'KLEI',
-      sourceNames: ['Kleine Zeitung (APA)'],
+      sourceNames: ['Kleine Zeitung', 'Kleine Zeitung (APA)'],
     },
   },
   'www.thueringer-allgemeine.de': {
