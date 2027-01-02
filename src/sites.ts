@@ -1940,6 +1940,101 @@ const sites: Sites = {
       sourceNames: ['Braunschweiger Zeitung', 'Braunschweiger Zeitung online'],
     },
   },
+  'www.die-glocke.de': {
+    examples: [
+      {
+        url: 'https://www.die-glocke.de/kreis-warendorf/oelde/artikel/mitarbeiter-nehmen-in-oelde-gemeinsam-abschied-vom-marienhospital-1798654203',
+        selectors: {
+          query:
+            '"Der Regen schien am späten Nachmittag nicht enden zu wollen Die Traurigkeit"',
+        },
+      },
+    ],
+    selectors: {
+      // Die Überschriften weichen vom Druck ab, der Textanfang nicht. Autor,
+      // Ort und Kürzel davor gehören nicht in die Suche: "Oelde (gl) - Der …"
+      query: (root) => {
+        const text = (
+          root.querySelector('#paywallContainer .boxOverlay p') as HTMLElement
+        )?.innerText
+        return text
+          ? createQuery(
+              text.replace(/^[^]{0,80}?\(\w+\)\s*-\s*/, ''),
+              true,
+              0,
+              12,
+              true,
+            )
+          : ''
+      },
+      date: '.metaInformation time@datetime',
+      paywall: '#paywallContainer .cardPw',
+      main: '#paywallContainer',
+    },
+    // Über Wochenenden und Feiertage erscheint der Druck erst Tage später
+    dateRange: [2, 4],
+    source: 'genios.de',
+    sourceParams: {
+      dbShortcut: 'DGL',
+      sourceNames: ['Die Glocke'],
+    },
+  },
+  'www.cicero.de': {
+    examples: [
+      {
+        url: 'https://www.cicero.de/wirtschaft/jim-rogers-im-portrat-der-investment-biker',
+        selectors: {
+          query:
+            '"ich nicht mehr leben  Jim Rogers hält inne und nippt an einem Glas"',
+        },
+      },
+    ],
+    selectors: {
+      // Ohne Datum: Heftartikel erscheinen online bis zu Wochen nach dem Druck
+      query: makeQueryFunc(
+        '.paywall-text p',
+        true,
+        START_SLICE,
+        END_SLICE,
+        true,
+      ),
+      paywall: '.plenigo-paywall',
+      main: '.field-name-field-cc-body',
+    },
+    source: 'genios.de',
+    sourceParams: {
+      dbShortcut: 'CICE',
+      sourceNames: ['Cicero'],
+    },
+  },
+  // Die Artikel der Vorarlberger Nachrichten stehen seit dem Umzug auf vol.at
+  'www.vol.at': {
+    examples: [
+      {
+        url: 'https://www.vol.at/letzter-rundgang-mit-lampe-licht-und-messer/11713730',
+        selectors: {
+          query: 'Letzter Rundgang mit Lampe Licht und Messer',
+        },
+      },
+    ],
+    selectors: {
+      query: makeQueryFunc('article h1', false, 0),
+      date: 'article time@datetime',
+      // Freie Artikel tragen .article-dynamic-paywall und eine leere Schranke
+      paywall: 'article:not(.article-dynamic-paywall) .vodl-paywall',
+      main: '.paywalled-content',
+    },
+    waitOnLoad: 2000,
+    paragraphStyle: { style: 'margin-bottom: 1em' },
+    dateRange: [2, 3],
+    mimic: (content) =>
+      `<div class="content-block mx-auto max-w-screen-sm">${content}</div>`,
+    source: 'genios.de',
+    sourceParams: {
+      dbShortcut: 'VN',
+      sourceNames: ['Vorarlberger Nachrichten'],
+    },
+  },
   'www.mopo.de': {
     testSetup: consentShadowRoot({}),
     examples: [
