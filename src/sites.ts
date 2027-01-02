@@ -1605,12 +1605,14 @@ const sites: Sites = {
     waitOnLoad: 1000,
     source: 'genios.de',
     sourceParams: {
-      dbShortcut: 'STZ,STZO,STN,STNO',
+      dbShortcut: 'STZ,STZO,STN,STNO,ESZ,ESZO',
       sourceNames: [
         'Stuttgarter Zeitung',
         'Stuttgarter Zeitung online',
         'Stuttgarter Nachrichten',
         'Stuttgarter Nachrichten online',
+        'Eßlinger Zeitung',
+        'esslinger-zeitung.de',
       ],
     },
   },
@@ -1640,12 +1642,14 @@ const sites: Sites = {
     waitOnLoad: 1000,
     source: 'genios.de',
     sourceParams: {
-      dbShortcut: 'STZ,STZO,STN,STNO',
+      dbShortcut: 'STZ,STZO,STN,STNO,ESZ,ESZO',
       sourceNames: [
         'Stuttgarter Zeitung',
         'Stuttgarter Zeitung online',
         'Stuttgarter Nachrichten',
         'Stuttgarter Nachrichten online',
+        'Eßlinger Zeitung',
+        'esslinger-zeitung.de',
       ],
     },
   },
