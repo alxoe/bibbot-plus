@@ -101,9 +101,10 @@ final class SafariTests: XCTestCase {
     }
   }
 
-  // Safari fragt erst nach der Dauer, dann nach dem Umfang
+  // Safari fragt erst nach der Dauer, dann nach dem Umfang.
+  // Auf ausgelasteten Rechnern kommt die Nachfrage erst nach vielen Sekunden.
   func allow() {
-    for text in ["Always Allow", "Every Website"] where tap(text, in: safari, timeout: 5) {
+    for text in ["Always Allow", "Every Website"] where tap(text, in: safari, timeout: 30) {
       dump(safari, "Nach \(text)")
     }
   }
