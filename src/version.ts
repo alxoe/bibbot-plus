@@ -8,8 +8,12 @@ const RELEASE_API =
 const CHECK_INTERVAL = 24 * 60 * 60 * 1000
 const RETRY_INTERVAL = 60 * 60 * 1000
 const ALARM_NAME = 'checkVersion'
+// Bei Installation aus dem Chrome Web Store trägt Chrome update_url selbst ins
+// Manifest ein. Dann kommen neue Versionen nur von dort, GitHub bleibt außen vor.
+export const FROM_STORE = 'update_url' in browser.runtime.getManifest()
 // Firefox holt neue Versionen der signierten Erweiterung selbst (update_url)
-const UPDATES_ITSELF = typeof browser.runtime.getBrowserInfo === 'function'
+const UPDATES_ITSELF =
+  FROM_STORE || typeof browser.runtime.getBrowserInfo === 'function'
 
 export type VersionState = {
   current: string
@@ -64,7 +68,7 @@ export const checkVersion = async (force = false): Promise<VersionState> => {
 
   const due =
     !UPDATES_ITSELF && checkUpdates && Date.now() - checkedAt > CHECK_INTERVAL
-  if (force || due) {
+  if ((force && !FROM_STORE) || due) {
     try {
       const response = await fetch(RELEASE_API, {
         credentials: 'omit',
@@ -88,7 +92,7 @@ export const checkVersion = async (force = false): Promise<VersionState> => {
   }
 
   const updateAvailable =
-    ((checkUpdates && !UPDATES_ITSELF) || force) &&
+    ((checkUpdates && !UPDATES_ITSELF) || (force && !FROM_STORE)) &&
     latest !== null &&
     isNewer(latest, current)
   // „!“ heißt, dass gerade ein Tab auf eine Eingabe wartet, das geht vor
