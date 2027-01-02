@@ -37,6 +37,9 @@ jobs:
     needs: bauen
     runs-on: ubuntu-latest
     timeout-minutes: 350
+    outputs:
+      version: ${{ steps.dateien.outputs.version }}
+      gleich: ${{ steps.vergleich.outputs.gleich }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -56,26 +59,64 @@ jobs:
       - name: Signatur prüfen und updates.json erzeugen
         run: sh firefox-xpi.sh dist/signiert.xpi
       - name: Inhalt mit dem Stand von main vergleichen
+        id: vergleich
         run: |
           unzip -q dist/bibbot-plus-firefox.zip -d "$RUNNER_TEMP/main"
           unzip -q dist/bibbot-plus-firefox.xpi -d "$RUNNER_TEMP/signiert"
-          if ! diff -rq -x META-INF "$RUNNER_TEMP/main" "$RUNNER_TEMP/signiert"; then
+          if diff -rq -x META-INF "$RUNNER_TEMP/main" "$RUNNER_TEMP/signiert"; then
+            echo "gleich=ja" >> "$GITHUB_OUTPUT"
+          else
             echo "::warning::Die signierte Datei weicht vom Stand von main ab. Entweder kam nach dem Einreichen noch etwas dazu, oder die Versionsnummer in manifest.json wurde nicht erhöht."
           fi
       - name: Dateien für das Release zusammenstellen
+        id: dateien
         run: |
           mkdir release
           cp dist/bibbot-plus-firefox.xpi dist/bibbot-plus-chrome.zip updates.json release/
-          version=$(jq -r .version manifest.json)
-          {
-            echo "## Version $version ist signiert"
-            echo "1. Unten bei **Artifacts** \`bibbot-plus-$version\` herunterladen und entpacken."
-            echo "2. [Release $version anlegen]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/new?tag=$version&title=$version&target=$GITHUB_SHA) und \`bibbot-plus-firefox.xpi\` und \`bibbot-plus-chrome.zip\` anhängen."
-            echo "3. Erst danach \`updates.json\` auf main übernehmen."
-          } >> "$GITHUB_STEP_SUMMARY"
-          echo "version=$version" >> "$GITHUB_ENV"
+          echo "version=$(jq -r .version manifest.json)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
         with:
-          name: bibbot-plus-${{ env.version }}
+          name: bibbot-plus-${{ steps.dateien.outputs.version }}
           path: release/
           if-no-files-found: error
+
+  # Nur dieser Job darf schreiben. Er sieht die Schlüssel nicht und führt keinen Code aus dem Repo aus.
+  entwurf:
+    needs: mozilla
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: bibbot-plus-${{ needs.mozilla.outputs.version }}
+          path: release
+      - name: Release-Entwurf anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.mozilla.outputs.version }}
+          GLEICH: ${{ needs.mozilla.outputs.gleich }}
+        run: |
+          releases="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases"
+          files="release/bibbot-plus-firefox.xpi release/bibbot-plus-chrome.zip"
+          # Listet auch Entwürfe auf, leer: noch kein Release mit dieser Version
+          draft=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq "[.[] | select(.tag_name == \"$VERSION\")][0].draft | tostring")
+          say() { echo "$1" >> "$GITHUB_STEP_SUMMARY"; }
+          say "## Version $VERSION ist signiert"
+          if [ "$draft" = false ]; then
+            say "[Release $VERSION]($releases/tag/$VERSION) ist schon veröffentlicht und bleibt unverändert."
+            exit 0
+          elif [ "$GLEICH" != ja ]; then
+            say "Kein Entwurf angelegt, weil die signierte Datei nicht zum Stand von main passt. Die Dateien liegen unten bei **Artifacts**."
+            exit 0
+          elif [ "$draft" = true ]; then
+            # Der Text bleibt, wie er ist
+            gh release upload "$VERSION" $files --clobber
+            gh release edit "$VERSION" --draft --target "$GITHUB_SHA"
+          else
+            gh release create "$VERSION" $files --draft --title "BibBot Plus $VERSION" --target "$GITHUB_SHA" --generate-notes
+          fi
+          say "1. Den [Entwurf]($releases) öffnen, den Text anpassen und auf **Publish release** klicken."
+          say "2. Erst danach \`updates.json\` (unten bei **Artifacts**) auf main übernehmen."
