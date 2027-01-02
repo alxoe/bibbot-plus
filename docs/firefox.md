@@ -15,8 +15,12 @@ Hattest du BibBot Plus vorher als ZIP geladen, trägst du die Zugangsdaten mögl
 ## Danach: Einrichten
 
 1. Auf das Puzzleteil in der Symbolleiste klicken, dann auf **BibBot Plus** und **Einstellungen**.
-2. Bibliothek suchen, Zugangsdaten eintragen, auf **Speichern** klicken und die Berechtigung für die Login-Seite erlauben.
-3. Einen Bezahlartikel öffnen. Dort erscheint der Kasten von BibBot Plus.
+2. Ort oder Namen deiner Bibliothek eintippen und auswählen. Fragt Firefox nach dem Zugriff auf die Login-Seite, auf **Erlauben** klicken.
+3. Zugangsdaten eintragen und auf **Speichern** klicken. Die Daten im Bild sind erfunden.
+
+   <img src="bilder/einstellungen.png" alt="Einstellungen: Bibliothek auswählen, Ausweisnummer und Passwort eintragen, Speichern" width="480">
+
+4. Einen Bezahlartikel öffnen. Dort erscheint der Kasten von BibBot Plus.
 
 **Es erscheint kein Kasten?** Öffne `about:addons`, dann **BibBot Plus** und den Reiter **Berechtigungen**. Dort muss der Zugriff auf die
 Zeitungsseite und auf `genios.de` eingeschaltet sein. Danach die Zeitungsseite neu laden.
@@ -44,17 +48,30 @@ BibBot Plus steht nicht im Firefox-Store, deshalb wird die Datei von Hand instal
    bis „Debug-Menü aktiviert“ erscheint.
 3. Zurück in die **Einstellungen**. Dort steht jetzt **Erweiterung aus Datei installieren** (englisch: *Install extension from file*).
    Fehlt der Eintrag später wieder, Schritt 2 wiederholen.
+
+   <img src="bilder/android-installieren-1.png" alt="Schritt 2: unter Über Firefox fünfmal auf das Logo tippen. Schritt 3: in den Einstellungen Erweiterung aus Datei installieren antippen" width="520">
+
 4. Die heruntergeladene `.xpi` auswählen. Siehst du sie nicht, tippe oben links auf das Menü und dann auf **Downloads**.
 5. Auf **Hinzufügen** tippen.
+
+   <img src="bilder/android-installieren-2.png" alt="Schritt 4: die Datei bibbot-plus-firefox.xpi auswählen. Schritt 5: auf Hinzufügen tippen" width="520">
 
 BibBot Plus bleibt auch nach einem Neustart von Firefox installiert. Neue Versionen findet Firefox auf Android über dieselbe Adresse wie am
 Computer. Ob es sie zuverlässig von selbst installiert, ist noch nicht geprüft.
 
 ### Einrichten und benutzen
 
+1. Im Firefox-Menü (drei Punkte) **Erweiterungen** antippen, dann das **Zahnrad** neben **BibBot Plus**.
+2. Bibliothek suchen und auswählen. Firefox fragt nach dem Zugriff auf die Login-Seite: **Erlauben**.
+3. Zugangsdaten eintragen und **Speichern**. Das ist auch nötig, wenn BibBot am Computer schon eingerichtet ist, denn Firefox für Android
+   gleicht die Einstellungen von Erweiterungen nicht ab.
+
+<img src="bilder/android-einrichten.png" alt="1. Zahnrad neben BibBot Plus antippen, 2. Zugriff auf die Login-Seite erlauben, 3. Zugangsdaten eintragen und speichern" width="780">
+
+Gut zu wissen:
+
 - **BibBot öffnen:** Auf dem Handy gibt es kein BibBot-Symbol neben der Adresszeile. Öffne das Firefox-Menü, dann **Erweiterungen** und
-  **BibBot Plus**. Dort stehen auch die **Einstellungen**.
-- **Zugangsdaten** auf dem Handy neu eintragen. Firefox für Android gleicht die Einstellungen von Erweiterungen nicht mit dem Computer ab.
+  **BibBot Plus**.
 - **Anmeldung:** Verlangt die Bibliothek eine Eingabe, tippe im orangen Kasten auf **Zum geöffneten Tab**. Danach kommt der Artikel von allein
   wieder nach vorn, sobald der Text gefunden ist.
 - **Firefox offen lassen**, bis der Artikel da ist. Wechselst du in eine andere App oder ist der Speicher knapp, kann Android die Suche
