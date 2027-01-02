@@ -3,9 +3,9 @@
     "bibbot-plus@alxoe.github.io": {
       "updates": [
         {
-          "version": "1.2",
-          "update_link": "https://github.com/alxoe/bibbot-plus/releases/download/1.2/bibbot-plus-firefox.xpi",
-          "update_hash": "sha256:c10528f0ba0ca812719b52139089b0df6f217fda2c52940e124aae3af76aad0c",
+          "version": "1.3",
+          "update_link": "https://github.com/alxoe/bibbot-plus/releases/download/1.3/bibbot-plus-firefox.xpi",
+          "update_hash": "sha256:d7a895f94b3c1ed051bd437475baedcc4450f45d4edb9937cbfc289b556d1d3e",
           "applications": {
             "gecko": {
               "strict_min_version": "140.0"
