@@ -247,12 +247,12 @@ verfügbar sind, hängt vom Genios-Paket ab (Stand der Liste: 23.12.2026).
 
 ## Zeitungen
 
-79 Nachrichtenseiten, darunter aus Hessen das Darmstädter Echo (echo-online.de) und die F.A.Z. (faz.net).
+89 Nachrichtenseiten, darunter aus Hessen das Darmstädter Echo (echo-online.de) und die F.A.Z. (faz.net).
 
 <details>
 <summary><b>Alle Seiten anzeigen</b></summary>
 
-aachener-zeitung.de, aargauerzeitung.ch, abendblatt.de, abendzeitung-muenchen.de, aerztezeitung.de, appenzellerzeitung.ch, augsburger-allgemeine.de, berliner-zeitung.de, bernerzeitung.ch, businessinsider.de, capital.de, derbund.ch, diepresse.com, dnn.de, echo-online.de, falter.at, faz.net, freiepresse.de, freizeit.at, ga.de, geo.de, handelsblatt.com, haz.de, heise.de, idowa.de, insuedthueringen.de, iz.de, kleinezeitung.at, ksta.de, kurier.at, landbote.ch, lr-online.de, luzernerzeitung.ch, lvz.de, mainpost.de, manager-magazin.de, maz-online.de, mittelbayerische.de, mopo.de, morgenpost.de, moz.de, mz.de, nachrichten.at, nn.de, nordkurier.de, noz.de, nwzonline.de, nzz.ch, ostsee-zeitung.de, otz.de, rp-online.de, ruhrnachrichten.de, rundschau-online.de, saarbruecker-zeitung.de, saechsische.de, shz.de, sn.at, spiegel.de, stern.de, stimme.de, stuttgarter-nachrichten.de, stuttgarter-zeitung.de, sueddeutsche.de, swp.de, sz-magazin.sueddeutsche.de, tagblatt.ch, tagblatt.de, tagesanzeiger.ch, tagesspiegel.de, thueringer-allgemeine.de, thurgauerzeitung.ch, toggenburgertagblatt.ch, waz.de, welt.de, wilerzeitung.ch, wiwo.de, zeit.de, zofingertagblatt.ch, zugerzeitung.ch
+aachener-zeitung.de, aargauerzeitung.ch, abendblatt.de, abendzeitung-muenchen.de, aerztezeitung.de, appenzellerzeitung.ch, augsburger-allgemeine.de, berliner-zeitung.de, bernerzeitung.ch, boersen-zeitung.de, braunschweiger-zeitung.de, businessinsider.de, capital.de, cicero.de, derbund.ch, die-glocke.de, diepresse.com, dnn.de, echo-online.de, falter.at, faz.net, freiepresse.de, freizeit.at, ga.de, geo.de, handelsblatt.com, haz.de, heise.de, idowa.de, insuedthueringen.de, iz.de, kleinezeitung.at, kn-online.de, ksta.de, kurier.at, landbote.ch, lr-online.de, luzernerzeitung.ch, lvz.de, mainpost.de, manager-magazin.de, maz-online.de, mittelbayerische.de, mopo.de, morgenpost.de, moz.de, mz.de, nachrichten.at, nn.de, nordkurier.de, noz.de, nw.de, nwzonline.de, nzz.ch, ostsee-zeitung.de, otz.de, rhein-zeitung.de, rp-online.de, ruhrnachrichten.de, rundschau-online.de, saarbruecker-zeitung.de, saechsische.de, shz.de, sn.at, spiegel.de, stern.de, stimme.de, stuttgarter-nachrichten.de, stuttgarter-zeitung.de, sueddeutsche.de, suedkurier.de, swp.de, sz-magazin.sueddeutsche.de, tagblatt.ch, tagblatt.de, tagesanzeiger.ch, tagesspiegel.de, thueringer-allgemeine.de, thurgauerzeitung.ch, tlz.de, toggenburgertagblatt.ch, vol.at, waz.de, welt.de, wilerzeitung.ch, wiwo.de, zeit.de, zofingertagblatt.ch, zugerzeitung.ch
 
 </details>
 
@@ -261,24 +261,14 @@ aachener-zeitung.de, aargauerzeitung.ch, abendblatt.de, abendzeitung-muenchen.de
 Diese Zeitungen wurden gewünscht, BibBot Plus kann sie aber noch nicht. Die Nummern führen zu den Anfragen im Original-BibBot
 (Stand: 02.01.2027).
 
-**Lässt sich ergänzen**
+**In Genios, aber noch nicht sinnvoll nutzbar**
 
 | Zeitung | Warum | Anfrage |
 | --- | --- | --- |
-| Automobilwoche | steht in Genios, Regel für die Seite fehlt | [411](https://github.com/stefanw/bibbot/issues/411) |
-| Badische Neueste Nachrichten (bnn.de) | steht in Genios, aber der Vorspann weicht von der Druckfassung ab, so findet die Suche nichts | [741](https://github.com/stefanw/bibbot/issues/741) |
-| Börsen-Zeitung | steht in Genios, Regel für die Seite fehlt | [736](https://github.com/stefanw/bibbot/issues/736) |
-| Braunschweiger Zeitung | steht in Genios, Regel für die Seite fehlt | [172](https://github.com/stefanw/bibbot/issues/172), [361](https://github.com/stefanw/bibbot/issues/361) |
-| Cicero | steht in Genios, Regel für die Seite fehlt | [414](https://github.com/stefanw/bibbot/issues/414) |
-| Die Glocke | steht in Genios, Regel für die Seite fehlt | [279](https://github.com/stefanw/bibbot/issues/279) |
-| Kieler Nachrichten, Segeberger Zeitung | stehen in Genios, Regel für die Seite fehlt | [148](https://github.com/stefanw/bibbot/issues/148) |
+| Automobilwoche | steht in Genios, aber die Online-Texte weichen vom Heft ab: Die Suche fand keinen von 8 Artikeln | [411](https://github.com/stefanw/bibbot/issues/411) |
+| Badische Neueste Nachrichten (bnn.de) | steht in Genios, aber Überschrift und Vorspann weichen vom Druck ab: Die Suche fand nur 2 von 12 Artikeln | [741](https://github.com/stefanw/bibbot/issues/741) |
 | Kreiszeitung | steht in Genios, kostenpflichtig ist laut Anfrage aber nur das E-Paper | [552](https://github.com/stefanw/bibbot/issues/552) |
-| Neue Westfälische | steht in Genios, Regel für die Seite fehlt | [441](https://github.com/stefanw/bibbot/issues/441), [483](https://github.com/stefanw/bibbot/issues/483) |
-| Rhein-Zeitung | steht in Genios, Regel für die Seite fehlt | [94](https://github.com/stefanw/bibbot/issues/94) |
-| Stiftung Warentest (test.de) | steht in Genios, Regel für die Seite fehlt | [500](https://github.com/stefanw/bibbot/issues/500), [601](https://github.com/stefanw/bibbot/issues/601), [602](https://github.com/stefanw/bibbot/issues/602), [693](https://github.com/stefanw/bibbot/issues/693) |
-| Südkurier | steht in Genios, Regel für die Seite fehlt | [136](https://github.com/stefanw/bibbot/issues/136) |
-| Thüringische Landeszeitung | steht in Genios, Regel für die Seite fehlt | [272](https://github.com/stefanw/bibbot/issues/272) |
-| Vorarlberger Nachrichten (vn.at) | steht in Genios, Regel für die Seite fehlt | – |
+| Stiftung Warentest (test.de) | steht in Genios, aber die Texte weichen vom Heft ab: Die Suche fand nur 3 von 13 Tests | [500](https://github.com/stefanw/bibbot/issues/500), [601](https://github.com/stefanw/bibbot/issues/601), [602](https://github.com/stefanw/bibbot/issues/602), [693](https://github.com/stefanw/bibbot/issues/693) |
 
 **Geht derzeit nicht**
 
@@ -307,7 +297,7 @@ Deine Zeitung fehlt? [Zeitung vorschlagen](https://github.com/alxoe/bibbot-plus/
 
 Gegenüber dem Original (0.40.8) neu oder repariert:
 
-- **Neu:** Main-Post, Abendzeitung München, inSüdthüringen, faz.net, echo-online.de, otz.de sowie Schweizer Regionalzeitungen (u. a. Berner Zeitung, Der Bund, Tagblatt, Luzerner Zeitung)
+- **Neu:** Main-Post, Abendzeitung München, inSüdthüringen, faz.net, echo-online.de, otz.de, Thüringische Landeszeitung, Braunschweiger Zeitung, Kieler Nachrichten, Segeberger Zeitung, Die Glocke, Cicero (nur Heftartikel), Vorarlberger Nachrichten (vol.at), Rhein-Zeitung, Neue Westfälische, Südkurier, Börsen-Zeitung sowie Schweizer Regionalzeitungen (u. a. Berner Zeitung, Der Bund, Tagblatt, Luzerner Zeitung)
 - **Repariert:** Spiegel, WAZ, Stuttgarter Zeitung, Stuttgarter Nachrichten, NZZ, Wirtschaftswoche, shz.de, lr-online.de, manager magazin, Stern u. a.
 - **Bessere Trefferauswahl bei Genios:** Bei Spiegel, F.A.Z. und den Stuttgarter Zeitungen wird der gefundene Artikel mit dem gesuchten verglichen
 

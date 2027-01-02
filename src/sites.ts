@@ -435,6 +435,43 @@ const RND: PartialSite = {
   source: 'genios.de',
 }
 
+// Regionalzeitungen von FUNKE. Genios führt Druck- und Onlineausgabe getrennt.
+const FUNKE: PartialSite = {
+  selectors: {
+    query: makeQueryFunc('article h2', false, 0, END_SLICE, true),
+    date: 'time',
+    paywall: '#paywall-container',
+    main: '.article-body',
+  },
+  source: 'genios.de',
+  insertContent: (siteBot, main, content) => {
+    siteBot.hideBot()
+
+    const div = document.createElement('div')
+    div.innerHTML = content
+
+    // fix heading formatting
+    const headings = div.querySelectorAll('.sub-header.h-1')
+    for (const divHeading of headings) {
+      const headingText = divHeading.textContent
+      const heading = document.createElement('h3')
+      heading.textContent = headingText
+      divHeading.outerHTML = heading.outerHTML
+    }
+
+    // add genios host to image urls
+    const images = div.querySelectorAll('img')
+    for (const image of images) {
+      image.src = image.src.replace(
+        `${window.location.origin}/`,
+        'https://genios.de/',
+      )
+    }
+
+    main.innerHTML = div.innerHTML
+  },
+}
+
 const GA: PartialSite = {
   selectors: {
     query: makeQueryFunc('[data-cy="article_content"] p'),
@@ -1852,6 +1889,7 @@ const sites: Sites = {
     },
   },
   'www.otz.de': {
+    ...FUNKE,
     testSetup: getCmpBoxConsent(),
     examples: [
       {
@@ -1862,41 +1900,266 @@ const sites: Sites = {
         },
       },
     ],
+    sourceParams: {
+      dbShortcut: 'OTZ,OTZO',
+      sourceNames: ['Ostthüringer Zeitung', 'Ostthüringer Zeitung online'],
+    },
+  },
+  'www.tlz.de': {
+    ...FUNKE,
+    testSetup: getCmpBoxConsent(),
+    examples: [
+      {
+        url: 'https://www.tlz.de/regionen/jena/keine-panik-wegen-der-waermewende-in-jena-id238772689.html',
+        selectors: {
+          query: 'Keine Panik wegen der Wärmewende in Jena',
+        },
+      },
+    ],
+    sourceParams: {
+      dbShortcut: 'TLZ,TLZO',
+      sourceNames: [
+        'Thüringische Landeszeitung',
+        'Thüringische Landeszeitung online',
+      ],
+    },
+  },
+  'www.braunschweiger-zeitung.de': {
+    ...FUNKE,
+    testSetup: getCmpBoxConsent(),
+    examples: [
+      {
+        url: 'https://www.braunschweiger-zeitung.de/kultur/article240042778/Cafe-und-Andenken-das-Braunschweiger-Cafe-Mamio-in-Oelper.html',
+        selectors: {
+          query: 'Café und Andenken das Braunschweiger Café Mamio in Ölper',
+        },
+      },
+    ],
+    sourceParams: {
+      dbShortcut: 'BRZE,BRZO',
+      sourceNames: ['Braunschweiger Zeitung', 'Braunschweiger Zeitung online'],
+    },
+  },
+  'www.die-glocke.de': {
+    examples: [
+      {
+        url: 'https://www.die-glocke.de/kreis-warendorf/oelde/artikel/mitarbeiter-nehmen-in-oelde-gemeinsam-abschied-vom-marienhospital-1798654203',
+        selectors: {
+          query:
+            '"Der Regen schien am späten Nachmittag nicht enden zu wollen Die Traurigkeit"',
+        },
+      },
+    ],
     selectors: {
-      query: makeQueryFunc('article h2', false, 0, END_SLICE, true),
-      date: 'time',
-      paywall: '#paywall-container',
-      main: '.article-body',
+      // Die Überschriften weichen vom Druck ab, der Textanfang nicht. Autor,
+      // Ort und Kürzel davor gehören nicht in die Suche: "Oelde (gl) - Der …"
+      query: (root) => {
+        const text = (
+          root.querySelector('#paywallContainer .boxOverlay p') as HTMLElement
+        )?.innerText
+        return text
+          ? createQuery(
+              text.replace(/^[^]{0,80}?\(\w+\)\s*-\s*/, ''),
+              true,
+              0,
+              12,
+              true,
+            )
+          : ''
+      },
+      date: '.metaInformation time@datetime',
+      paywall: '#paywallContainer .cardPw',
+      main: '#paywallContainer',
+    },
+    // Über Wochenenden und Feiertage erscheint der Druck erst Tage später
+    dateRange: [2, 4],
+    source: 'genios.de',
+    sourceParams: {
+      dbShortcut: 'DGL',
+      sourceNames: ['Die Glocke'],
+    },
+  },
+  'www.cicero.de': {
+    examples: [
+      {
+        url: 'https://www.cicero.de/wirtschaft/jim-rogers-im-portrat-der-investment-biker',
+        selectors: {
+          query:
+            '"ich nicht mehr leben  Jim Rogers hält inne und nippt an einem Glas"',
+        },
+      },
+    ],
+    selectors: {
+      // Ohne Datum: Heftartikel erscheinen online bis zu Wochen nach dem Druck
+      query: makeQueryFunc(
+        '.paywall-text p',
+        true,
+        START_SLICE,
+        END_SLICE,
+        true,
+      ),
+      paywall: '.plenigo-paywall',
+      main: '.field-name-field-cc-body',
     },
     source: 'genios.de',
     sourceParams: {
-      sourceNames: ['Ostthüringer Zeitung', 'Ostthüringer Zeitung online'],
+      dbShortcut: 'CICE',
+      sourceNames: ['Cicero'],
     },
-    insertContent: (siteBot, main, content) => {
-      siteBot.hideBot()
-
-      const div = document.createElement('div')
-      div.innerHTML = content
-
-      // fix heading formatting
-      const headings = div.querySelectorAll('.sub-header.h-1')
-      for (const divHeading of headings) {
-        const headingText = divHeading.textContent
-        const heading = document.createElement('h3')
-        heading.textContent = headingText
-        divHeading.outerHTML = heading.outerHTML
+  },
+  // Die Artikel der Vorarlberger Nachrichten stehen seit dem Umzug auf vol.at
+  'www.vol.at': {
+    examples: [
+      {
+        url: 'https://www.vol.at/letzter-rundgang-mit-lampe-licht-und-messer/11713730',
+        selectors: {
+          query: 'Letzter Rundgang mit Lampe Licht und Messer',
+        },
+      },
+    ],
+    selectors: {
+      query: makeQueryFunc('article h1', false, 0),
+      date: 'article time@datetime',
+      // Freie Artikel tragen .article-dynamic-paywall und eine leere Schranke
+      paywall: 'article:not(.article-dynamic-paywall) .vodl-paywall',
+      main: '.paywalled-content',
+    },
+    waitOnLoad: 2000,
+    paragraphStyle: { style: 'margin-bottom: 1em' },
+    dateRange: [2, 3],
+    mimic: (content) =>
+      `<div class="content-block mx-auto max-w-screen-sm">${content}</div>`,
+    source: 'genios.de',
+    sourceParams: {
+      dbShortcut: 'VN',
+      sourceNames: ['Vorarlberger Nachrichten'],
+    },
+  },
+  'www.rhein-zeitung.de': {
+    examples: [
+      {
+        url: 'https://www.rhein-zeitung.de/rheinland-pfalz/land-soll-millionen-fuer-jugendherberge-montabaur-zahlen_arid-4180631.html',
+        selectors: {
+          query:
+            '"Millionen Euro soll das marode Rathaus mitten im Zentrum von Montabaur zur zweitgrößten"',
+        },
+      },
+    ],
+    selectors: {
+      query: makeQueryFunc(
+        'article.detail [itemprop="articleBody"]',
+        true,
+        START_SLICE,
+        END_SLICE,
+        true,
+      ),
+      date: 'article.detail time@datetime',
+      paywall: '.paywall-delimiter',
+      main: 'article.detail [itemprop="articleBody"]',
+    },
+    dateRange: [3, 5],
+    start: (root) => {
+      // Diese Klasse lässt den Text durchsichtig auslaufen
+      removeClass(root, 'c-paywall-teaser')
+    },
+    paragraphStyle: { style: 'margin-bottom: 1em' },
+    source: 'genios.de',
+    sourceParams: {
+      dbShortcut: 'RZTG',
+      sourceNames: ['Rhein-Zeitung'],
+    },
+  },
+  'www.nw.de': {
+    examples: [
+      {
+        url: 'https://www.nw.de/lokal/bielefeld/brackwede/24496562_Streckensperrung-in-Bielefeld-an-Neujahr-75-Fahrgaeste-mussten-auf-freier-Strecke-aussteigen.html',
+        selectors: {
+          query:
+            '"75 Fahrgäste eines Intercity-Zuges IC 2440 sind am Neujahrsabend 1 Januar aufgrund eines"',
+        },
+      },
+    ],
+    selectors: {
+      // Der Text beginnt mit dem Ort: "Bielefeld. Rund 75 …"
+      query: makeQueryFunc('#absatz1', true, START_SLICE, END_SLICE, true),
+      date: '.article-detail-entry-content .nw-text-xs.nw-text-gray-400',
+      paywall: '#paywall',
+      main: '.article-detail-entry-content > .nw-relative',
+    },
+    dateRange: [3, 4],
+    start: (root, paywall) => {
+      if (paywall) {
+        paywall.style.display = 'none'
       }
-
-      // add genios host to image urls
-      const images = div.querySelectorAll('img')
-      for (const image of images) {
-        image.src = image.src.replace(
-          'https://www.otz.de/',
-          'https://genios.de/',
-        )
+      const main = root.querySelector(
+        '.article-detail-entry-content > .nw-relative',
+      ) as HTMLElement | null
+      if (main) {
+        main.style.maxHeight = 'none'
       }
-
-      main.innerHTML = div.innerHTML
+    },
+    mimic: '.article-detail-entry-content .nw-leading-relaxed',
+    paragraphStyle: { style: 'margin-bottom: 1em' },
+    source: 'genios.de',
+    sourceParams: {
+      dbShortcut: 'NEUW',
+      sourceNames: ['Neue Westfälische'],
+    },
+  },
+  'www.suedkurier.de': {
+    examples: [
+      {
+        url: 'https://www.suedkurier.de/kreis-konstanz/das-ist-der-aktuelle-stand-bei-der-innenstadtaufwertung-in-radolfzell-115941265',
+        selectors: {
+          query:
+            '"attraktiver machen Menschen anlocken und damit die Händler unterstützen – dieses Ziel hatte"',
+        },
+      },
+    ],
+    selectors: {
+      query: makeQueryFunc(
+        '#article-body-paid-content > p',
+        true,
+        START_SLICE,
+        END_SLICE,
+        true,
+      ),
+      date: 'article time@datetime',
+      // Freie Artikel haben keinen #piano-inline-paywall
+      paywall: '#article-body-paid-content #piano-inline-paywall',
+      main: '#article-body-paid-content',
+    },
+    // Manche Artikel stehen schon Tage vorher in der Zeitung
+    dateRange: [7, 5],
+    paragraphStyle: { selector: '#article-body-paid-content > p' },
+    source: 'genios.de',
+    sourceParams: {
+      dbShortcut: 'SK',
+      sourceNames: ['Südkurier'],
+    },
+  },
+  'www.boersen-zeitung.de': {
+    examples: [
+      {
+        url: 'https://www.boersen-zeitung.de/kapitalmaerkte/kfw-will-emissionsvolumen-2027-deutlich-steigern',
+        selectors: {
+          query: 'KfW will Emissionsvolumen 2027 deutlich steigern',
+        },
+      },
+    ],
+    selectors: {
+      // Die Schranke ersetzt den ganzen Text, übrig bleibt die Überschrift
+      query: makeQueryFunc('.article-header h1', false, 0),
+      date: '#publication-date',
+      paywall: '.upscore-paywall-placeholder',
+      main: '#sprylab_purple_content',
+    },
+    waitOnLoad: 3000,
+    dateRange: [3, 4],
+    source: 'genios.de',
+    sourceParams: {
+      dbShortcut: 'BOEZ',
+      sourceNames: ['Börsen-Zeitung'],
     },
   },
   'www.mopo.de': {
@@ -2012,6 +2275,22 @@ const sites: Sites = {
     sourceParams: {
       dbShortcut: 'HAZ',
       sourceNames: ['Hannoversche Allgemeine Zeitung'],
+    },
+  },
+  'www.kn-online.de': {
+    ...RND,
+    testSetup: getConsentCdnSetup({ framePart: 'cmp-sp.kn-online.de' }),
+    examples: [
+      {
+        url: 'https://www.kn-online.de/lokales/segeberg/toedlicher-unfall-bei-wakendorf-trecker-draengte-weiteren-radfahrer-ab-RNZ5EITKNCPBHLF2VHHPUYMQE4.html',
+        selectors: {
+          query: 'bei Wakendorf Trecker drängte weiteren Radfahrer ab',
+        },
+      },
+    ],
+    sourceParams: {
+      dbShortcut: 'KN,SEGZ',
+      sourceNames: ['Kieler Nachrichten', 'Segeberger Zeitung'],
     },
   },
   'www.lvz.de': {
