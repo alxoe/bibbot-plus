@@ -435,6 +435,43 @@ const RND: PartialSite = {
   source: 'genios.de',
 }
 
+// Regionalzeitungen von FUNKE. Genios führt Druck- und Onlineausgabe getrennt.
+const FUNKE: PartialSite = {
+  selectors: {
+    query: makeQueryFunc('article h2', false, 0, END_SLICE, true),
+    date: 'time',
+    paywall: '#paywall-container',
+    main: '.article-body',
+  },
+  source: 'genios.de',
+  insertContent: (siteBot, main, content) => {
+    siteBot.hideBot()
+
+    const div = document.createElement('div')
+    div.innerHTML = content
+
+    // fix heading formatting
+    const headings = div.querySelectorAll('.sub-header.h-1')
+    for (const divHeading of headings) {
+      const headingText = divHeading.textContent
+      const heading = document.createElement('h3')
+      heading.textContent = headingText
+      divHeading.outerHTML = heading.outerHTML
+    }
+
+    // add genios host to image urls
+    const images = div.querySelectorAll('img')
+    for (const image of images) {
+      image.src = image.src.replace(
+        `${window.location.origin}/`,
+        'https://genios.de/',
+      )
+    }
+
+    main.innerHTML = div.innerHTML
+  },
+}
+
 const GA: PartialSite = {
   selectors: {
     query: makeQueryFunc('[data-cy="article_content"] p'),
@@ -1852,6 +1889,7 @@ const sites: Sites = {
     },
   },
   'www.otz.de': {
+    ...FUNKE,
     testSetup: getCmpBoxConsent(),
     examples: [
       {
@@ -1862,41 +1900,44 @@ const sites: Sites = {
         },
       },
     ],
-    selectors: {
-      query: makeQueryFunc('article h2', false, 0, END_SLICE, true),
-      date: 'time',
-      paywall: '#paywall-container',
-      main: '.article-body',
-    },
-    source: 'genios.de',
     sourceParams: {
+      dbShortcut: 'OTZ,OTZO',
       sourceNames: ['Ostthüringer Zeitung', 'Ostthüringer Zeitung online'],
     },
-    insertContent: (siteBot, main, content) => {
-      siteBot.hideBot()
-
-      const div = document.createElement('div')
-      div.innerHTML = content
-
-      // fix heading formatting
-      const headings = div.querySelectorAll('.sub-header.h-1')
-      for (const divHeading of headings) {
-        const headingText = divHeading.textContent
-        const heading = document.createElement('h3')
-        heading.textContent = headingText
-        divHeading.outerHTML = heading.outerHTML
-      }
-
-      // add genios host to image urls
-      const images = div.querySelectorAll('img')
-      for (const image of images) {
-        image.src = image.src.replace(
-          'https://www.otz.de/',
-          'https://genios.de/',
-        )
-      }
-
-      main.innerHTML = div.innerHTML
+  },
+  'www.tlz.de': {
+    ...FUNKE,
+    testSetup: getCmpBoxConsent(),
+    examples: [
+      {
+        url: 'https://www.tlz.de/regionen/jena/keine-panik-wegen-der-waermewende-in-jena-id238772689.html',
+        selectors: {
+          query: 'Keine Panik wegen der Wärmewende in Jena',
+        },
+      },
+    ],
+    sourceParams: {
+      dbShortcut: 'TLZ,TLZO',
+      sourceNames: [
+        'Thüringische Landeszeitung',
+        'Thüringische Landeszeitung online',
+      ],
+    },
+  },
+  'www.braunschweiger-zeitung.de': {
+    ...FUNKE,
+    testSetup: getCmpBoxConsent(),
+    examples: [
+      {
+        url: 'https://www.braunschweiger-zeitung.de/kultur/article240042778/Cafe-und-Andenken-das-Braunschweiger-Cafe-Mamio-in-Oelper.html',
+        selectors: {
+          query: 'Café und Andenken das Braunschweiger Café Mamio in Ölper',
+        },
+      },
+    ],
+    sourceParams: {
+      dbShortcut: 'BRZE,BRZO',
+      sourceNames: ['Braunschweiger Zeitung', 'Braunschweiger Zeitung online'],
     },
   },
   'www.mopo.de': {
@@ -2012,6 +2053,22 @@ const sites: Sites = {
     sourceParams: {
       dbShortcut: 'HAZ',
       sourceNames: ['Hannoversche Allgemeine Zeitung'],
+    },
+  },
+  'www.kn-online.de': {
+    ...RND,
+    testSetup: getConsentCdnSetup({ framePart: 'cmp-sp.kn-online.de' }),
+    examples: [
+      {
+        url: 'https://www.kn-online.de/lokales/segeberg/toedlicher-unfall-bei-wakendorf-trecker-draengte-weiteren-radfahrer-ab-RNZ5EITKNCPBHLF2VHHPUYMQE4.html',
+        selectors: {
+          query: 'bei Wakendorf Trecker drängte weiteren Radfahrer ab',
+        },
+      },
+    ],
+    sourceParams: {
+      dbShortcut: 'KN,SEGZ',
+      sourceNames: ['Kieler Nachrichten', 'Segeberger Zeitung'],
     },
   },
   'www.lvz.de': {
