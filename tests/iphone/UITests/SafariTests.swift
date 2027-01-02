@@ -43,7 +43,10 @@ final class SafariTests: XCTestCase {
 
   // Über die Adresszeile, das Öffnen von außen bricht im Simulator oft ab
   func openPaper() -> Bool {
-    safari.activate()
+    // Der erste Versuch läuft auf langsamen Rechnern manchmal ins Leere
+    XCTExpectFailure("Safari startet langsam", strict: false) {
+      for _ in 0..<3 where safari.state != .runningForeground { safari.activate() }
+    }
     let address = safari.textFields["TabBarItemTitle"].firstMatch
     guard address.waitForExistence(timeout: 90) else { return false }
     if safari.otherElements["PageFormatMenu"].exists { safari.otherElements["PopoverDismissRegion"].firstMatch.tap() }
