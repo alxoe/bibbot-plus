@@ -145,3 +145,17 @@ test('says when input is needed or the search broke off', async ({ page }) => {
   await page.evaluate('window.closePort()')
   await expect(badge(page)).toContainText('Suche unterbrochen')
 })
+
+test('long words stay clear of the button on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await openPage(page, article(1500))
+  await send(page, {
+    type: 'status',
+    message: 'Bitte die Nutzungsbedingungen bestätigen',
+  })
+  await expect(badge(page)).toContainText('Nutzungsbedingungen')
+  const overflow = await badge(page)
+    .locator('span')
+    .evaluate((el) => el.scrollWidth - el.clientWidth)
+  expect(overflow).toBe(0)
+})

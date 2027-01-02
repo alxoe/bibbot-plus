@@ -1,7 +1,10 @@
+import './fake_browser.js'
+
 import { readFileSync } from 'fs'
 import { expect, test, type Page } from '@playwright/test'
 import sources from '../src/sources.js'
 import { isSameTitle, makeArticleSource } from '../src/article_source.js'
+import TabRunner from '../src/tabrunner.js'
 
 const result = (href: string, title = 'Titel') => ({ href, title })
 
@@ -31,16 +34,9 @@ test('compares titles without kicker and punctuation', () => {
 
 test('remembers the result it opens', async () => {
   const results = [result('https://x.genios.de/document/A', 'Treffer')]
-  Object.assign(globalThis, {
-    browser: { runtime: { id: 'test' } },
-    chrome: {
-      runtime: { id: 'test', getURL: () => 'chrome-extension://test/' },
-      scripting: { executeScript: async () => [{ result: results }] },
-    },
+  Object.assign(globalThis.chrome, {
+    scripting: { executeScript: async () => [{ result: results }] },
   })
-  // Erst hier, weil die Datei beim Laden das Browser-Objekt braucht
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
-  const { default: TabRunner } = require('../src/tabrunner.js')
   const action = sources['genios.de'].search[1].find(
     (a) => 'selectBestMatch' in a,
   )

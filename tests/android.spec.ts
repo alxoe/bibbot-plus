@@ -63,6 +63,7 @@ const openPage = async (page: Page, path: string) => {
         id: 'test',
         getManifest: () => ({ version: '1.3' }),
         getBrowserInfo: async () => ({}),
+        getURL: () => 'moz-extension://test/',
         openOptionsPage: async () => calls.push(['options']),
       },
       action: {
@@ -143,4 +144,35 @@ test('library can be picked by touch', async ({ page }) => {
   await page.locator('#library-search').fill('Wiesb')
   await page.locator('#library-list li').first().tap()
   await expect(page.locator('#library-search')).toHaveValue(/Wiesbaden/)
+})
+
+test('permission hint goes away even after a late answer', async ({ page }) => {
+  await page.clock.install()
+  await openPage(page, 'options/options.html')
+  await page.evaluate(() => {
+    const { permissions } = (window as unknown as { browser: typeof browser })
+      .browser
+    let origins = []
+    permissions.getAll = async () => ({ origins })
+    permissions.request = (asked) =>
+      new Promise((resolve) => {
+        document.addEventListener('granted', () => {
+          origins = asked.origins
+          resolve(true)
+        })
+      })
+  })
+  await page.locator('#library-search').fill('Wiesb')
+  await page.locator('#library-list li').first().tap()
+  for (const input of await page.locator('#provider-options input').all()) {
+    if (await input.isVisible()) {
+      await input.fill('1')
+    }
+  }
+  await page.locator('#save-button').tap()
+  const status = page.locator('#save-status')
+  await expect(status).toContainText('Berechtigung für die Login-Seite')
+  await page.clock.runFor(10000)
+  await page.evaluate(() => document.dispatchEvent(new Event('granted')))
+  await expect(status).toContainText('Fertig')
 })

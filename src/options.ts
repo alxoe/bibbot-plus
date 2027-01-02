@@ -211,6 +211,9 @@ function restore() {
   checkPermissions()
 }
 
+const PERMISSION_HINT =
+  'Bitte noch die Berechtigung für die Login-Seite erlauben.'
+
 function showSaveStatus(text: string, error = false) {
   const status = document.getElementById('save-status')
   status.innerText = text
@@ -237,10 +240,7 @@ async function confirmSave() {
   if (missing.length > 0) {
     showSaveStatus(`Noch leer: ${missing.join(', ')}`, true)
   } else if (permissionMissing) {
-    showSaveStatus(
-      'Bitte noch die Berechtigung für die Login-Seite erlauben.',
-      true,
-    )
+    showSaveStatus(PERMISSION_HINT, true)
   } else {
     showSaveStatus('Fertig, du kannst diese Seite jetzt schließen.')
   }
@@ -288,14 +288,9 @@ async function save(): Promise<boolean> {
   }
 
   // Zuerst anfragen: Firefox erlaubt das nur direkt nach einem Klick
-  requestPermissions(getNeededOrigins(providers[provider].permissions))
-    .then((granted) => {
-      // Die Antwort auf die Nachfrage des Browsers kommt erst nach dem Speichern
-      if (granted && document.querySelector('#save-button.saved')) {
-        confirmSave()
-      }
-    })
-    .catch((e) => console.log('Permissions not requested', e))
+  requestPermissions(getNeededOrigins(providers[provider].permissions)).catch(
+    (e) => console.log('Permissions not requested', e),
+  )
   try {
     await browser.storage.sync.set(values)
   } catch (e) {
@@ -368,6 +363,14 @@ async function requestPermissions(providerPermissions) {
   console.log('Permissions granted?', granted)
   await getPermissions(true)
   await checkPermissions()
+  // Die Antwort auf die Nachfrage des Browsers kommt oft erst lange nach dem
+  // Speichern. Dann darf der Hinweis nicht stehen bleiben.
+  if (
+    granted &&
+    document.getElementById('save-status').textContent === PERMISSION_HINT
+  ) {
+    await confirmSave()
+  }
   return granted
 }
 

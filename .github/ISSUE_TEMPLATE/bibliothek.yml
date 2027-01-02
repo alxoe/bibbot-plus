@@ -5,7 +5,7 @@ labels: ["bibliothek"]
 body:
   - type: markdown
     attributes:
-      value: "Mit echtem Ausweis getestet ist bisher nur Frankfurt. **Bitte keine Ausweisnummer und kein Passwort eintragen.**"
+      value: "Bestätigt sind bisher Frankfurt, Hanau, Berlin (VÖBB) und Hamburg (HÖB). **Bitte keine Ausweisnummer und kein Passwort eintragen.**"
   - type: input
     id: bibliothek
     attributes:

@@ -52,6 +52,9 @@ img {
 span {
   flex: 1;
   min-width: 0;
+  /* Lange Wörter liefen auf dem Handy in den Knopf daneben */
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 button {
   flex: none;
@@ -103,6 +106,7 @@ class ProgressBadge {
     close.textContent = '×'
     close.addEventListener('click', () => this.remove())
     this.panel.setAttribute('role', 'status')
+    this.panel.lang = 'de'
     this.panel.setAttribute('popover', 'manual')
     this.panel.append(icon, this.text, this.show, close)
     this.host.attachShadow({ mode: 'open' }).append(style, this.panel)
