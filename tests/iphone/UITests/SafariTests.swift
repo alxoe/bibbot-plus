@@ -5,7 +5,7 @@ import XCTest
 final class SafariTests: XCTestCase {
   let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
 
-  override func setUp() { continueAfterFailure = false }
+  override func setUp() { continueAfterFailure = true }
 
   func note(_ text: String) { print("PROBE \(text)") }
 
@@ -36,7 +36,7 @@ final class SafariTests: XCTestCase {
     } else {
       item.tap()
     }
-    note("Angetippt: \(item.exists ? item.label : text)")
+    note("Angetippt: \(text)")
     sleep(2)
     return true
   }
