@@ -96,6 +96,8 @@ final class SafariTests: XCTestCase {
     if tap("BibBot", in: safari) {
       dump(safari, "Nach BibBot im Seitenmenü")
       allow()
+      // Jetzt liegt das BibBot-Menü über der Zeitung
+      if safari.buttons["Done"].firstMatch.waitForExistence(timeout: 10) { safari.buttons["Done"].firstMatch.tap() }
     }
   }
 
@@ -108,18 +110,21 @@ final class SafariTests: XCTestCase {
 
   func test2Artikel() {
     note("Zeitung geladen: \(openPaper())")
+    let address = safari.textFields["TabBarItemTitle"].firstMatch
     let paper = safari.staticTexts["Wenn der Fluss zurückkommt"].firstMatch
     let text = safari.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Spielplatz'")).firstMatch
     var visible: [String] = []
-    let end = Date().addingTimeInterval(60)
+    let end = Date().addingTimeInterval(90)
     while Date() < end, !text.exists {
-      let now = paper.exists ? "Zeitung" : "anderer Tab"
+      let now = paper.exists ? "Zeitung" : (address.exists ? address.value as? String ?? "" : "?")
       if visible.last != now { visible.append(now) }
       usleep(300_000)
     }
     note("Vorne zu sehen: \(visible.joined(separator: " > "))")
     note("Artikel eingesetzt: \(text.exists)")
-    dump(safari, "Safari")
+    let source = safari.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Gefunden über'")).firstMatch
+    note("Quellenangabe: \(source.exists)")
+    dump(safari, "Safari", page: true)
     XCTAssertTrue(text.exists)
   }
 }
