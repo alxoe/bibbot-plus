@@ -262,7 +262,7 @@ Gegenüber dem Original (0.40.8) neu oder repariert:
 - **Repariert:** Spiegel, WAZ, Stuttgarter Zeitung, Stuttgarter Nachrichten, NZZ, Badische Zeitung, Wirtschaftswoche, shz.de, lr-online.de, manager magazin, Stern u. a.
 - **Bessere Trefferauswahl bei Genios:** Bei Spiegel, F.A.Z. und den Stuttgarter Zeitungen wird der gefundene Artikel mit dem gesuchten verglichen
 
-Die Korrekturen stammen aus offenen Pull Requests im Original (533, 541, 576, 577, 690, 716, 726, 731, 733, 742, 745, 749, 752, 753, 755, 756, 757, 758) und aus
+Die Korrekturen stammen aus offenen Pull Requests im Original (533, 541, 576, 577, 690, 716, 726, 731, 733, 739, 742, 745, 749, 752, 753, 755, 756, 757, 758) und aus
 den Forks von derJacobi und [RideMyByte](https://github.com/RideMyByte/bibbot). Danke an alle, die sie geschrieben haben.
 
 ## Development
