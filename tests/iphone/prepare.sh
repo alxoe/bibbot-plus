@@ -24,7 +24,7 @@ curl -sk -o /dev/null -w '::notice title=Server::%{http_code}\n' https://www.faz
 xcrun simctl openurl "$udid" https://www.faz.net/fluss
 for _ in $(seq 60); do grep -q GET "$out/server.log" && [ "$(grep -c GET "$out/server.log")" -gt 1 ] && break; sleep 2; done
 # Nach dem Hochfahren rechnet der Simulator noch eine Weile
-for _ in $(seq 24); do
+for _ in $(seq 60); do
   load=$(sysctl -n vm.loadavg | awk '{print int($2)}')
   [ "$load" -lt 8 ] && break
   sleep 10

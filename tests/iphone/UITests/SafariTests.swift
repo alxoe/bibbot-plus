@@ -51,7 +51,13 @@ final class SafariTests: XCTestCase {
     guard address.waitForExistence(timeout: 90) else { return false }
     if safari.otherElements["PageFormatMenu"].exists { safari.otherElements["PopoverDismissRegion"].firstMatch.tap() }
     if (address.value as? String ?? "").contains("faz.net") {
-      safari.buttons["ReloadButton"].firstMatch.tap()
+      // Solange die Seite lädt, steht dort stattdessen der Knopf zum Anhalten
+      let reload = safari.buttons["ReloadButton"].firstMatch
+      guard reload.waitForExistence(timeout: 90) else {
+        dump(safari, "Seite lädt noch")
+        return false
+      }
+      reload.tap()
       sleep(5)
       return true
     }
@@ -115,7 +121,7 @@ final class SafariTests: XCTestCase {
     let paper = safari.staticTexts["Wenn der Fluss zurückkommt"].firstMatch
     let text = safari.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Spielplatz'")).firstMatch
     var visible: [String] = []
-    let end = Date().addingTimeInterval(90)
+    let end = Date().addingTimeInterval(180)
     while Date() < end, !text.exists {
       let now = paper.exists ? "Zeitung" : (address.exists ? address.value as? String ?? "" : "?")
       if visible.last != now { visible.append(now) }
