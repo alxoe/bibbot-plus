@@ -1,0 +1,81 @@
+name: Firefox-Paket signieren
+
+# Nur von Hand, Anleitung in docs/firefox-signieren.md
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firefox-signieren
+  cancel-in-progress: false
+
+jobs:
+  bauen:
+    # Nur der Stand von main geht an Mozilla
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: sh dist-signieren.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: unsigniert
+          path: dist/*.zip
+          if-no-files-found: error
+
+  # Eigener Job, damit kein Code aus npm-Paketen neben den Schlüsseln läuft
+  mozilla:
+    needs: bauen
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: unsigniert
+          path: dist
+      - name: Einreichen, auf die Freigabe warten und abholen
+        run: node firefox-einreichen.mjs
+        env:
+          AMO_API_KEY: ${{ secrets.AMO_API_KEY }}
+          AMO_API_SECRET: ${{ secrets.AMO_API_SECRET }}
+      - name: Signatur prüfen und updates.json erzeugen
+        run: sh firefox-xpi.sh dist/signiert.xpi
+      - name: Inhalt mit dem Stand von main vergleichen
+        run: |
+          unzip -q dist/bibbot-plus-firefox.zip -d "$RUNNER_TEMP/main"
+          unzip -q dist/bibbot-plus-firefox.xpi -d "$RUNNER_TEMP/signiert"
+          if ! diff -rq -x META-INF "$RUNNER_TEMP/main" "$RUNNER_TEMP/signiert"; then
+            echo "::warning::Die signierte Datei weicht vom Stand von main ab. Entweder kam nach dem Einreichen noch etwas dazu, oder die Versionsnummer in manifest.json wurde nicht erhöht."
+          fi
+      - name: Dateien für das Release zusammenstellen
+        run: |
+          mkdir release
+          cp dist/bibbot-plus-firefox.xpi dist/bibbot-plus-chrome.zip updates.json release/
+          version=$(jq -r .version manifest.json)
+          {
+            echo "## Version $version ist signiert"
+            echo "1. Unten bei **Artifacts** \`bibbot-plus-$version\` herunterladen und entpacken."
+            echo "2. [Release $version anlegen]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/new?tag=$version&title=$version&target=$GITHUB_SHA) und \`bibbot-plus-firefox.xpi\` und \`bibbot-plus-chrome.zip\` anhängen."
+            echo "3. Erst danach \`updates.json\` auf main übernehmen."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "version=$version" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bibbot-plus-${{ env.version }}
+          path: release/
+          if-no-files-found: error

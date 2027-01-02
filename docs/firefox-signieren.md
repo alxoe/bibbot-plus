@@ -2,7 +2,33 @@
 
 Für den Betreuer des Projekts. Kostenlos, ohne Eintrag im Firefox-Store. Die beiden Dateien erzeugt `sh dist-signieren.sh` im Ordner `dist/`.
 
-Jede Version muss einzeln signiert werden, immer als neue Version desselben Add-ons:
+Jede Version muss einzeln signiert werden, immer als neue Version desselben Add-ons.
+
+## Automatisch über GitHub
+
+### Einmal einrichten
+
+1. Bei Mozilla [API-Schlüssel erzeugen](https://addons.mozilla.org/developers/addon/api/key/), mit dem Konto, dem BibBot Plus gehört.
+2. Bei GitHub zwei Secrets anlegen, mit genau diesen Namen:
+   - [Secret anlegen](https://github.com/alxoe/bibbot-plus/settings/secrets/actions/new): `AMO_API_KEY`, Inhalt ist der **JWT issuer** (`user:…`)
+   - [Secret anlegen](https://github.com/alxoe/bibbot-plus/settings/secrets/actions/new): `AMO_API_SECRET`, Inhalt ist das **JWT secret**
+
+Die Schlüssel gehören nirgendwo sonst hin, auch nicht in Issues oder Chats. Sind sie doch einmal sichtbar geworden, auf der Seite bei
+Mozilla widerrufen und neue erzeugen.
+
+### Für jede Version
+
+1. `version` in `manifest.json` erhöhen und auf main bringen. Jede Nummer geht bei Mozilla nur einmal.
+2. [Firefox-Paket signieren](https://github.com/alxoe/bibbot-plus/actions/workflows/firefox-signieren.yml) öffnen, **Run workflow**
+   anklicken, main lassen und bestätigen. Der Ablauf reicht Paket und Quellcode ein und wartet bis zu fünf Stunden auf die Freigabe.
+3. Dauert es länger, bricht er mit einer Meldung ab. Nach der Mail von Mozilla einfach noch einmal starten: Liegt die Version schon bei
+   Mozilla, wird sie nur abgeholt. Das gilt auch für von Hand eingereichte Versionen.
+4. Auf der Seite des Laufs stehen danach die Dateien für das Release und der Link zum Anlegen.
+5. `updates.json` aus dem Download erst **nach** dem Release auf main bringen. Ab dann holt sich Firefox die neue Version.
+
+## Von Hand
+
+Falls der Ablauf einmal nicht geht:
 
 1. <https://addons.mozilla.org/developers/addons> öffnen und bei BibBot Plus auf **New Version** klicken.
 2. Falls gefragt wird, **On your own** wählen, nicht „On this site“ (öffentlicher Store, dort ist `update_url` nicht erlaubt).
