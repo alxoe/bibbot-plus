@@ -87,6 +87,31 @@ const makeQueryFunc = (
   }
 }
 
+const ZEIT_MIN_WORDS = 12
+
+// The second paragraph can be a short line about a person, which is too
+// little text for an exact search, see alxoe/bibbot-plus#6.
+const getZeitQuery = (root: HTMLElement): string => {
+  const hasEnoughWords = (el: HTMLElement | null): el is HTMLElement =>
+    !!el && el.innerText.trim().split(/\s+/).length >= ZEIT_MIN_WORDS
+  const second = root.querySelector<HTMLElement>(
+    '.article__item .paragraph:nth-child(2)',
+  )
+  const paragraph = hasEnoughWords(second)
+    ? second
+    : Array.from(
+        root.querySelectorAll<HTMLElement>('.article__item .paragraph'),
+      ).find(hasEnoughWords)
+  return (
+    (paragraph && extractQuery(paragraph)) ||
+    makeQueryFunc([
+      '.article__item .paragraph:nth-child(2)',
+      '.article__item .paragraph',
+      '.article__item .summary',
+    ])(root)
+  )
+}
+
 const getDocumentRoot = (
   node: HTMLElement | Document,
 ): Document | HTMLElement => node.ownerDocument || node
@@ -771,11 +796,7 @@ const sites: Sites = {
       },
     ],
     selectors: {
-      query: makeQueryFunc([
-        '.article__item .paragraph:nth-child(2)',
-        '.article__item .paragraph',
-        '.article__item .summary',
-      ]),
+      query: getZeitQuery,
       edition: '.metadata__source',
       date: '.metadata__source.encoded-date, time',
       paywall: '.article-page:not([hidden]) #paywall, .gate',
