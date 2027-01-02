@@ -59,6 +59,9 @@ Ohne GitHub-Konto kannst du die Ergebnisse mit **Text kopieren** jemandem mit Ko
 | Bibliothek | Stand | Geprüft mit |
 | --- | --- | --- |
 | Frankfurt am Main, Stadtbücherei (eBibliotheken Hessen) | ✅ Anmeldung, Suche und Artikel | 1.2 |
+| Hanau, Stadtbibliothek (eBibliotheken Hessen) | ✅ [funktioniert laut Rückmeldung](https://github.com/alxoe/bibbot-plus/discussions/1) | nicht angegeben |
+| Berlin, VÖBB | ✅ [Artikel von Zeit und Spiegel laut Rückmeldung](https://github.com/alxoe/bibbot-plus/issues/6) | 1.2 |
+| Hamburg, Bücherhallen (HÖB) | ✅ [Artikel der Zeit laut Rückmeldung](https://github.com/alxoe/bibbot-plus/discussions/2) | nicht angegeben |
 | Alle anderen | noch keine Rückmeldung | |
 
 ### Hier hilft ein Test besonders

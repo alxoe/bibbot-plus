@@ -44,7 +44,8 @@ BibBot bestätigt diese Seite absichtlich nicht selbst, denn es sind Bedingungen
 ## Andere Bibliotheken
 
 Der Ablauf hängt davon ab, wie deine Bibliothek angebunden ist. BibBot füllt die Anmeldung jeweils mit den gespeicherten Daten aus. So ist es im
-Programm hinterlegt, **getestet ist mit echtem Ausweis bisher nur Frankfurt**:
+Programm hinterlegt, **selbst getestet ist bisher nur Frankfurt**. Aus Hanau, Berlin (VÖBB) und
+Hamburg (HÖB) wurde gemeldet, dass es klappt:
 
 | Bibliotheken | Was im Tab passiert |
 | --- | --- |

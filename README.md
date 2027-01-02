@@ -91,7 +91,7 @@ BibBot Plus lebt davon, dass Menschen mit verschiedenen Ausweisen und Zeitungen 
 | --- | --- |
 | ⭐ **Stern geben** | oben rechts auf der Projektseite auf **Star** klicken, damit andere das Projekt finden |
 | 🧪 **Zeitungen testen** | [Beim Community-Test mitmachen](docs/community-test.md) (ab Version 1.3): ein paar Klicks, ohne Artikel aus deinem Kontingent abzurufen |
-| 📚 **Bibliothek testen** | [Kurz schreiben, ob es mit deiner Bibliothek klappt](https://github.com/alxoe/bibbot-plus/issues/new?template=bibliothek.yml), auch wenn alles läuft. Bestätigt ist bisher nur Frankfurt |
+| 📚 **Bibliothek testen** | [Kurz schreiben, ob es mit deiner Bibliothek klappt](https://github.com/alxoe/bibbot-plus/issues/new?template=bibliothek.yml), auch wenn alles läuft. Bestätigt sind bisher Frankfurt, Hanau, Berlin (VÖBB) und Hamburg (HÖB) |
 | 📰 **Zeitung vorschlagen** | [Link zu einem Bezahlartikel schicken](https://github.com/alxoe/bibbot-plus/issues/new?template=zeitung.yml). Die Zeitung muss in Genios stehen |
 | 🐞 **Problem melden** | [Fehler beschreiben](https://github.com/alxoe/bibbot-plus/issues/new?template=fehler.yml), am besten mit Link zum Artikel |
 | 💬 **Fragen und Ideen** | [In den Discussions schreiben](https://github.com/alxoe/bibbot-plus/discussions) |
@@ -105,7 +105,7 @@ Bitte nie Ausweisnummer oder Passwort mitschicken, alles dort ist öffentlich.
 ## Bibliotheken in Hessen
 
 Der Login läuft über [login.ebibliotheken-hessen.de](https://login.ebibliotheken-hessen.de/). Mit einem echten Ausweis getestet ist bisher
-**Frankfurt**. Bei den anderen ist geprüft, dass die Erweiterung auf der Login-Seite die richtige Bibliothek auswählt. Welche Zeitungen
+**Frankfurt**, aus **Hanau** wurde gemeldet, dass es klappt. Bei den anderen ist geprüft, dass die Erweiterung auf der Login-Seite die richtige Bibliothek auswählt. Welche Zeitungen
 verfügbar sind, hängt vom Genios-Paket ab (Stand der Liste: 23.12.2026).
 
 <details>
@@ -263,7 +263,7 @@ Gegenüber dem Original (0.40.8) neu oder repariert:
 - **Bessere Trefferauswahl bei Genios:** Bei Spiegel, F.A.Z. und den Stuttgarter Zeitungen wird der gefundene Artikel mit dem gesuchten verglichen
 
 Die Korrekturen stammen aus offenen Pull Requests im Original (533, 541, 576, 577, 690, 716, 726, 731, 733, 742, 745, 749, 752, 753, 755, 756, 757, 758) und aus
-den Forks von [derJacobi](https://github.com/derJacobi/bibbot) und [RideMyByte](https://github.com/RideMyByte/bibbot). Danke an alle, die sie geschrieben haben.
+den Forks von derJacobi und [RideMyByte](https://github.com/RideMyByte/bibbot). Danke an alle, die sie geschrieben haben.
 
 ## Development
 
