@@ -21,10 +21,14 @@ Mozilla widerrufen und neue erzeugen.
 1. `version` in `manifest.json` erhöhen und auf main bringen. Jede Nummer geht bei Mozilla nur einmal.
 2. [Firefox-Paket signieren](https://github.com/alxoe/bibbot-plus/actions/workflows/firefox-signieren.yml) öffnen, **Run workflow**
    anklicken, main lassen und bestätigen. Der Ablauf reicht Paket und Quellcode ein und wartet bis zu fünf Stunden auf die Freigabe.
-3. Dauert es länger, bricht er mit einer Meldung ab. Nach der Mail von Mozilla einfach noch einmal starten: Liegt die Version schon bei
-   Mozilla, wird sie nur abgeholt. Das gilt auch für von Hand eingereichte Versionen.
-4. Auf der Seite des Laufs stehen danach die Dateien für das Release und der Link zum Anlegen.
-5. `updates.json` aus dem Download erst **nach** dem Release auf main bringen. Ab dann holt sich Firefox die neue Version.
+3. Dauert es länger, bricht er mit einer Meldung ab. Nach der Mail von Mozilla auf der Seite dieses Laufs **Re-run failed jobs** anklicken.
+   Liegt die Version schon bei Mozilla, wird sie nur abgeholt, auch wenn sie von Hand eingereicht wurde.
+4. Danach liegt bei den [Releases](https://github.com/alxoe/bibbot-plus/releases) ein Entwurf mit beiden Dateien. Text anpassen und auf
+   **Publish release** klicken. Ohne diesen Klick wird nichts veröffentlicht.
+5. `updates.json` aus dem Download des Laufs erst **nach** dem Release auf main bringen. Ab dann holt sich Firefox die neue Version.
+
+Passt die signierte Datei nicht zum Stand von main, entsteht kein Entwurf. Das passiert, wenn nach dem Einreichen noch etwas auf main kam
+und der Ablauf neu gestartet statt wiederholt wurde, oder wenn die Versionsnummer nicht erhöht wurde.
 
 ## Von Hand
 

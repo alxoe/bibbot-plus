@@ -149,7 +149,7 @@ while (version.file.status !== 'public') {
     )
   if (Date.now() > end)
     fail(
-      `Mozilla hat Version ${manifest.version} noch nicht freigegeben. Starte den Ablauf nach Mozillas Mail noch einmal, er holt die Datei dann nur ab.`,
+      `Mozilla hat Version ${manifest.version} noch nicht freigegeben. Klicke nach Mozillas Mail auf dieser Seite auf „Re-run failed jobs“, die Datei wird dann nur abgeholt.`,
     )
   console.log('Wartet auf die Freigabe von Mozilla.')
   await sleep(interval)
